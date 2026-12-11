@@ -33,6 +33,16 @@ export interface VillagerState {
   say?: { text: string; until: number };
 }
 
+/** Everything needed to resume a village after a restart (stored by the server). */
+export interface SavedVillage {
+  version: 1;
+  t: number;
+  villagers: (Omit<VillagerState, "v" | "memory" | "pending"> & { id: string; memories: Memory[] })[];
+  log: SimEvent[];
+}
+
+const MAX_LOG = 1000, MAX_DECISIONS = 2000;   // a server village runs for weeks: keep memory bounded
+
 export interface SimEvent { t: number; kind: "decision" | "arrive" | "talk" | "gossip" | "player"; text: string; ids: string[] }
 
 export class Village {
@@ -63,6 +73,7 @@ export class Village {
   private emit(e: Omit<SimEvent, "t">) {
     const ev = { t: this.t, ...e };
     this.log.push(ev);
+    if (this.log.length > MAX_LOG) this.log.splice(0, this.log.length - MAX_LOG);
     for (const id of e.ids) this.byId[id]?.events.push(e.text);
   }
 
@@ -129,6 +140,7 @@ export class Village {
     try {
       const d = await this.brain(s.v, p, memories, this.context(s));
       this.decisions.push({ t: this.t, id: s.v.id, d });
+      if (this.decisions.length > MAX_DECISIONS) this.decisions.splice(0, this.decisions.length - MAX_DECISIONS);
       s.last = d;
       this.apply(s, d.action);
     } finally {
@@ -187,11 +199,34 @@ export class Village {
     }
   }
 
-  /** The player tells a villager something. It is important to them, so it becomes gossip. */
-  playerTells(id: string, message: string) {
+  /** A player tells a villager something. It is important to them, so it becomes gossip. */
+  playerTells(id: string, message: string, who = "The visitor") {
     const s = this.byId[id];
-    this.remember(id, { text: `The visitor told me: ${message.slice(0, 200)}`, importance: 7, about: ["player"] });
-    this.emit({ kind: "player", text: `The visitor told ${s.v.name}: ${message.slice(0, 200)}`, ids: [id] });
+    this.remember(id, { text: `${who} told me: ${message.slice(0, 200)}`, importance: 7, about: ["player"] });
+    this.emit({ kind: "player", text: `${who} told ${s.v.name}: ${message.slice(0, 200)}`, ids: [id] });
+  }
+
+  save(): SavedVillage {
+    return {
+      version: 1, t: this.t, log: this.log.slice(-200),
+      villagers: this.villagers.map(({ v, memory, pending: _, events, ...rest }) =>
+        ({ ...rest, id: v.id, events: events.slice(-5), memories: memory.items })),
+    };
+  }
+
+  /** Rebuild a village from save(); villagers missing from the save start fresh. */
+  static restore(roster: VillagerPublic[], brain: Brain, saved: SavedVillage): Village {
+    const village = new Village(roster, brain);
+    village.t = saved.t;
+    village.log = saved.log;
+    for (const sv of saved.villagers) {
+      const s = village.byId[sv.id];
+      if (!s) continue;
+      const { id: _, memories, ...rest } = sv;
+      Object.assign(s, rest, { pending: false });
+      for (const m of memories) s.memory.items.push(m);
+    }
+    return village;
   }
 
   /** How many villagers have heard something containing `needle` (for the gossip metric). */

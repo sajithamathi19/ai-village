@@ -15,9 +15,12 @@ h2 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing
 .badge.mock { background: #7a5b16; color: #ffe7a8; }
 .badge.live { background: #1f6b45; color: #c9f5dc; }
 .badge.scripted { background: #4a3f6b; color: #ddd3ff; }
-.speed { justify-content: flex-start; margin-top: 8px; }
-.speed button { background: #3a414a; color: inherit; border: 0; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
-.speed button.on { background: #5b8def; }
+.sub { margin-top: 6px; color: #9aa3ab; font-size: 13px; }
+@media (max-width: 900px) {   /* phones and small tablets: game on top, panel below */
+  main { flex-direction: column; height: auto; padding: 8px; }
+  #panel { width: 100%; }
+  #game { min-height: 55vh; }
+}
 #card.empty { color: #9aa3ab; }
 #card h3 { margin: 0; font-size: 18px; }
 #card .role { color: #9aa3ab; margin-bottom: 8px; }

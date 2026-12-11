@@ -6,6 +6,15 @@ villager has a personality built from real, cleaned datasets, a look generated b
 a Gemini mind. Villagers plan their day, use tools to act, remember what happened, gossip, and react to the
 player. Every number in the README comes from an evaluation harness, not from claims.
 
+## What changed in v3 (2026-12-11)
+- **One shared, persistent village** instead of one private village per browser. The simulation moved to
+  the server: a single Cloudflare **Durable Object** runs it, talks to every player over **WebSockets**, and
+  stores state, memories and chat history in its **SQLite**. The browser only renders and sends intents.
+- **Hosting**: Cloudflare Workers free plan instead of Vercel. A Durable Object is one stateful instance,
+  so the shared village needs no separate game server, database or shared rate-limit store.
+- **Everything is free**: no billing anywhere. Nano Banana art is skipped (image models need billing).
+- **CI** on GitHub Actions and an end-to-end suite (Playwright, desktop + phone) against the real Worker.
+
 ## What changed in v2
 - **Gemini 4 models are candidates** (`gemini-4-neon`, `gemini-4-hydrogen`, `gemini-decision-1`,
   `gemini-3.8-live`, Managed Agents). The names come from another team's public hackathon README (not our

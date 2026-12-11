@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const SECTIONS = ["router", "memory_retrieval", "gossip", "decisions", "models", "persona", "memory_live"];
-const all = readdirSync("eval/results").filter((f) => f.endsWith(".json") && !f.includes("check-")).sort();
+const all = readdirSync("eval/results").filter((f) => f.endsWith(".json") && !f.includes("check-") && !f.endsWith("-offline.json")).sort();
 const fullName = all.filter((f) => f.endsWith("-full.json")).at(-1)!;
 const files = process.argv.length > 2 ? process.argv.slice(2)
   : [fullName, ...all.filter((f) => f > fullName && !f.endsWith("-full.json"))].map((f) => `eval/results/${f}`);

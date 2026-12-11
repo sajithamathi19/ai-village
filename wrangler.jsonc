@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ai-village",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // the built game (vite build -> dist); unknown paths fall back to index.html
+  "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "single-page-application" },
+  "durable_objects": { "bindings": [{ "name": "VILLAGE", "class_name": "VillageDO" }] },
+  // SQLite-backed Durable Objects are available on the Workers free plan
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["VillageDO"] }],
+  // safe defaults; the key is a secret (`wrangler secret put GEMINI_API_KEY`), never a var
+  "vars": { "MOCK_AI": "1", "DAILY_CALL_LIMIT": "1500" },
+  "observability": { "enabled": true }
+}

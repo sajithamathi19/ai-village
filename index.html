@@ -11,15 +11,13 @@
   <main>
     <section id="stage">
       <div id="game"></div>
-      <p class="hint">Move with <b>WASD</b> or arrow keys · click a villager · walk close to chat</p>
+      <p class="hint">One shared village for everyone online · move with <b>WASD</b>/arrows or tap the ground · click a villager · walk close to chat</p>
     </section>
     <aside id="panel">
       <header>
         <h1>AI Village</h1>
         <div class="row"><span id="clock">day 1 06:00</span><span id="mode" class="badge">…</span></div>
-        <div class="row speed">
-          <button data-speed="1" class="on">1×</button><button data-speed="4">4×</button><button data-speed="0">⏸</button>
-        </div>
+        <div class="row sub"><span>You are <b id="you">…</b></span><span id="online">connecting…</span></div>
       </header>
       <section id="card" class="empty">Click a villager to see what they are thinking.</section>
       <section id="chat" hidden>

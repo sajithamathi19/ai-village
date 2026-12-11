@@ -3,24 +3,27 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx server/dev.ts",
-    "build": "tsc --noEmit && vite build",
+    "dev": "node scripts/dev.mjs",
+    "build": "tsc --noEmit && tsc --noEmit -p worker/tsconfig.json && vite build",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
-    "smoke": "node scripts/smoke.mjs",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p worker/tsconfig.json",
     "eval": "tsx eval/run_eval.ts",
     "eval:offline": "tsx eval/run_eval.ts --offline",
-    "report": "tsx eval/report.ts"
+    "report": "tsx eval/report.ts",
+    "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "phaser": "^3.90.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261209.1",
+    "@playwright/test": "^1.66.0",
     "@types/node": "^26.6.12",
-    "playwright-core": "^1.66.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.1"
   }
 }

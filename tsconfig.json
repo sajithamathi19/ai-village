@@ -12,5 +12,5 @@
     "types": ["node", "vite/client"],
     "noEmit": true
   },
-  "include": ["api", "agents", "game", "server", "tests", "eval"]
+  "include": ["agents", "game", "server", "tests", "eval"]
 }

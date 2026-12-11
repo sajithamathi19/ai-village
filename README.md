@@ -1,14 +1,16 @@
 # AI Village
 
-A browser game set in a small, original village whose background characters are **AI agents**. Each
-villager's personality is built from real datasets that were fetched, cleaned and preprocessed. A Gemini
-model makes the villager's choices through typed tools that the world validates. Villagers remember what
-happened, gossip about it, and talk with you in character.
+**One shared, persistent village** in the browser whose residents are **AI agents**. Everyone online
+walks around the same village in real time. Each villager's personality is built from real datasets that
+were fetched, cleaned and preprocessed. A Gemini model makes the villager's choices through typed tools
+that the world validates. Villagers remember what players tell them, gossip about it to each other, and
+talk with you in character, so what one player says can reach the next player who visits.
 
 ![AI Village](docs/screenshot.png)
 
-*Mock mode shown (badge top right): the same game runs with no API key, and every decision is labelled with
-where it came from: `schedule`, `mock`, `scripted` fallback, or the Gemini model that answered.*
+*Two players in the same village (white star = you, blue = another player). Mock mode shown (badge top
+right): the game runs with no API key, and every decision is labelled with where it came from:
+`schedule`, `mock`, `scripted` fallback, or the Gemini model that answered.*
 
 ## Results (free Gemini key, measured by `eval/run_eval.ts`; full tables in [eval/REPORT.md](eval/REPORT.md))
 
@@ -26,12 +28,35 @@ Gemini 4 Hydrogen returned 429 (free-tier quota) on all 12 comparison calls, so 
 Small samples: the report gives 95% intervals for every rate.
 
 
+## Architecture
+
+```
+ browsers (Phaser + TypeScript)              Cloudflare (free tier)
+ ──────────────────────────────              ─────────────────────────────────────────────────────────────
+ render snapshots, move locally  ──WS──►  Worker ──► VillageDO: one Durable Object = the one shared village
+ escape all server text                     │          • server-authoritative simulation, 1 game min / s,
+ auto-reconnect with backoff                │            runs only while someone is online
+                                            │          • validates every player move and chat (range, rate)
+                                            │          • calls Gemini; the key never leaves the server
+                                            │          • SQLite: village state, memories, chat history
+                                            └─ static game files (Workers static assets)
+```
+
+- **Server-authoritative** (`server/village-server.ts`): the browser only renders and sends intents
+  (`move`, `talk`, `inspect`). The server rejects teleports, walls, floods and out-of-range chat, and
+  clients snap back. The logic is platform-free, so the whole server is unit-tested with fake sockets.
+- **Persistent**: the village is saved to the Durable Object's SQLite every game hour and when the last
+  player leaves, then restored on start. Verified across a real process restart (same game time and
+  memories after the restart).
+- **Cheap by design**: the village pauses when nobody is online, one global budget covers every player, and
+  each player gets 3 messages a minute on top of a global chat limit.
+
 ## How a villager thinks
 
 ```
- every game minute                                     server (key never leaves it)
+ every game minute                                     same process (key never leaves the server)
  ─────────────────                                     ───────────────────────────
- Village.tick()                                        /api/decide
+ Village.tick() (in the Durable Object)                handleDecide
    │  idle villager                                      │ rate limit + daily budget
    ▼                                                     ▼
  router ── no real choice ──► schedule (no call)       Gemini, function calling, mode ANY
@@ -78,17 +103,22 @@ and writes a data-quality report: **[data/REPORT.md](data/REPORT.md)**.
 
 ```bash
 npm install
-npm run dev                       # http://localhost:5173, mock villagers, no key needed
-
+npm run dev                       # http://localhost:5173: the Worker + Durable Object run locally
+                                  # (wrangler dev, no Cloudflare account needed), mock villagers
 # real Gemini: put GEMINI_API_KEY in .env (see .env.example), then
-MOCK_AI=0 npm run dev
+npm run dev -- --var MOCK_AI:0    # open two browser windows to see the shared village
 
-npm test                          # 41 TypeScript tests (agents, server with a fake fetch)
-.venv/bin/python -m pytest tests  # 19 Python tests (pipeline, art)
-npm run smoke                     # drives real Chrome: loads, runs, clicks a villager, chats
+npm test                          # 50 unit tests: agents, server (fake fetch), shared village (fake sockets)
+.venv/bin/python -m pytest tests  # 19 Python tests: pipeline, art
+npm run test:e2e                  # 8 end-to-end tests in real Chrome against the real Worker + SQLite
 npm run eval:offline              # router / memory / gossip metrics, no API calls
 npm run eval && npm run report    # full eval on the key (~300 throttled calls), writes eval/REPORT.md
 ```
+
+CI (`.github/workflows/ci.yml`, free on public repos) runs the secret scan, both type checks, all unit
+tests, the offline eval, the build and the end-to-end suite on every push.
+
+Deploy (free Workers plan): `npx wrangler login`, `npx wrangler secret put GEMINI_API_KEY`, `npm run deploy`.
 
 Data pipeline (Python 3.14):
 
@@ -102,15 +132,16 @@ for step in fetch clean label_facts preprocess report; do .venv/bin/python pipel
 | Layer | Choice | Why |
 |---|---|---|
 | Game | **Phaser 3** + TypeScript | Mature 2D engine, so the work goes into the agents, not a renderer |
-| Build / dev | **Vite** | Instant reload; one dev server for the game and the API (`server/dev.ts`) |
+| Real-time backend | **Cloudflare Workers + Durable Objects** (WebSockets, SQLite) | A Durable Object is a single stateful instance, which is exactly "one shared village": no separate game server, database or queue to run, and it's free |
+| Build / dev | **Vite**, Wrangler | Hot reload for the game; Wrangler runs the real Worker runtime locally, so dev and e2e match production |
 | Agents | Plain TypeScript in `agents/` | No framework: the loop (route → tools → validate → retry → fallback) is under 200 lines, fully tested, and runs the same in the browser, the server and the eval |
 | Models | **Gemini** via REST: Flash-Lite for routine choices, Gemini 4 Hydrogen → Flash → Flash-Lite for conversation | Picked from a measured access check, not a guess; role chains survive quota and overload errors |
-| Server | Framework-free handlers | The same handlers run in the dev server, in tests (fake fetch) and in serverless functions |
+| Server logic | Framework-free TypeScript | The same handlers run in the Durable Object, in unit tests (fake fetch, fake sockets) and in the eval |
 | Data | **Python**, pandas, Parquet | The standard tools for fetch / clean / audit; Parquet keeps types between steps |
 | Art | Shapes drawn in code; optional Nano Banana script | Free. `scripts/make_art.py` can make sprites with Nano Banana, but image models need billing (429 on the free tier), so it isn't used |
-| Tests | Vitest, pytest, Playwright-core | Unit tests for logic; a real-browser smoke test for the game |
+| Tests + CI | Vitest, pytest, Playwright, GitHub Actions | Unit tests for logic; end-to-end tests drive real browsers (desktop + phone) against the real Worker; CI runs everything on every push |
 | Safety | Pre-commit secret scan, `.env` only, key only in a server-side header | The key never reaches the browser, a URL or a log |
-| Cost | **$0**: free Gemini key (no billing), free hosting tier | Nothing in the project can create a bill |
+| Cost | **$0**: free Gemini key (no billing), Workers free plan | Nothing in the project can create a bill |
 
 ## Status
 
@@ -121,9 +152,10 @@ for step in fetch clean label_facts preprocess report; do .venv/bin/python pipel
 | M2 village + scripted villagers | done |
 | M3 Gemini agents (tools, validator, memory, router, mock mode) | done |
 | M4 player chat + gossip | done |
+| Shared world (multiplayer, server-authoritative, persistent, CI) | done |
 | M5 Nano Banana sprites | skipped: needs billing; the game stays 100% free |
 | M6 eval + model comparison | done: `eval/REPORT.md` |
-| M7 deploy | not yet |
+| M7 deploy | ready (`npm run deploy`); not deployed yet |
 
 ## Limits, honestly
 
@@ -132,8 +164,9 @@ for step in fetch clean label_facts preprocess report; do .venv/bin/python pipel
 - The fact audit was done by the AI assistant during development; review by the project owner is still pending.
 - Villager backgrounds come from a fantasy NPC dataset, so a villager may mention a past life (magic, a far
   city). The prompt treats it as "before settling in this village".
-- Rate limits are in memory, per server instance. That's enough because the key is free-tier with no
-  billing: it can't be charged, and when its daily quota runs out villagers simply follow their schedules.
+- The key is free-tier with no billing, so it can't be charged; when its daily quota runs out, villagers
+  follow their schedules and chat falls back to labelled offline replies.
+- The village runs in one Durable Object, so it's capped at 40 players at a time.
 
 ## Credits
 

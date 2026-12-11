@@ -1,109 +1,141 @@
+// Connects to the shared village over a WebSocket, then renders it (scene.ts) and runs the side panel.
+// Everything the server sends is treated as untrusted text: it is escaped before it touches the DOM.
 import Phaser from "phaser";
 import { clock } from "../agents/memory";
-import { Village } from "../agents/sim";
-import type { VillagerPublic } from "../agents/types";
-import { health, remoteBrain, roster as fetchRoster, talk } from "./brain";
-import { TILE, VillageScene } from "./scene";
 import { GRID } from "../agents/world";
+import type { ServerMessage } from "../server/village-server";
+import { ClientWorld } from "./client-world";
+import { TILE, VillageScene } from "./scene";
 
-// only public fields reach the browser (/api/roster); backgrounds, voice lines and examples stay on the server
-const villagers = await fetchRoster();
-const roster: VillagerPublic[] = villagers;
-const facts = Object.fromEntries(villagers.map((v) => [v.id, v.facts]));
-
-const village = new Village(roster, remoteBrain);
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T;
-let msPerMinute = 750;   // 1x: one game hour every 45 s
-let selected: string | null = null;
-let lastLog = 0;
-
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const badge = (source: string) => {
   const cls = source === "mock" ? "mock" : source === "scripted" || source === "schedule" ? "scripted" : "live";
-  return `<span class="badge ${cls}">${source}</span>`;
+  return `<span class="badge ${cls}">${esc(source)}</span>`;
 };
 
-const why = (d: { fallback: boolean; validFirstTry: boolean; attempts: number } & { budget?: string }) =>
-  d.budget ? ` <small>(${d.budget.replace(/_/g, " ")})</small>`
-  : d.fallback ? " <small>(model unavailable, followed schedule)</small>"
-  : !d.validFirstTry && d.attempts > 1 ? " <small>(fixed after validator feedback)</small>" : "";
+let ws: WebSocket;
+let world: ClientWorld | null = null;
+let scene: VillageScene | null = null;
+let selected: string | null = null;
+let ticks = 0;
+let retry = 0;
+const log: { t: number; kind: string; text: string }[] = [];
+const send = (m: object) => { if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(m)); };
 
-function renderCard() {
-  if (!selected) return;
-  const s = village.get(selected);
-  const mem = s.memory.items.slice(-5).reverse();
+function setStatus(text: string, cls: string) { const el = $("#mode"); el.textContent = text; el.className = `badge ${cls}`; }
+
+function connect() {
+  ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
+  ws.onopen = () => { retry = 0; };
+  ws.onmessage = (e) => onMessage(JSON.parse(e.data) as ServerMessage);
+  ws.onclose = () => {
+    setStatus("reconnecting…", "scripted");
+    setTimeout(connect, Math.min(10_000, 500 * 2 ** retry++));   // back off: 0.5 s, 1 s, 2 s … 10 s
+  };
+}
+
+function onMessage(m: ServerMessage) {
+  switch (m.type) {
+    case "welcome":
+      if (world) world.rejoin(m);   // reconnected: same scene, new identity and snapshot
+      else start((world = new ClientWorld(m)));
+      $("#you").textContent = m.you.name;
+      setStatus(m.mode === "live" ? "live gemini" : "mock", m.mode === "live" ? "live" : "mock");
+      log.length = 0;
+      addEvents(m.tick.events);
+      break;
+    case "tick":
+      world?.apply(m);
+      addEvents(m.events);
+      $("#clock").textContent = clock(m.t);
+      $("#online").textContent = `${m.players.length} online`;
+      if (selected && ++ticks % 5 === 0) send({ type: "inspect", villagerId: selected });
+      renderChatAccess();
+      break;
+    case "card":
+      if (m.villagerId === selected) renderCard(m);
+      break;
+    case "reply": {
+      const v = world?.get(m.villagerId);
+      if (v && m.villagerId === selected) {
+        $("#pending")?.remove();
+        chat(`<b>${esc(v.name)}:</b> ${esc(m.reply)} ${badge(m.source)}`);
+      }
+      break;
+    }
+    case "error":
+      if (m.message === "move rejected") world?.moveRejected();
+      else { $("#pending")?.remove(); chat(`<i>${esc(m.message)}</i>`); }
+      break;
+  }
+}
+
+function select(id: string) {
+  selected = id;
+  $("#chatlog").innerHTML = "";
+  send({ type: "inspect", villagerId: id });
+  renderChatAccess();
+}
+
+function start(w: ClientWorld) {
+  scene = new VillageScene(w, {
+    onSelect: select,
+    onMove: (x, y) => send({ type: "move", x, y }),
+  });
+  new Phaser.Game({
+    type: Phaser.AUTO, parent: "game", width: GRID.w * TILE, height: GRID.h * TILE, backgroundColor: "#1d2126",
+    scene, scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+  });
+  // test hook for the end-to-end tests; stripped from production builds
+  if (import.meta.env.DEV || import.meta.env.VITE_E2E) (window as any).__aiv = { world: () => world, scene, select };
+}
+
+function addEvents(events: { t: number; kind: string; text: string }[]) {
+  if (!events.length) return;
+  log.push(...events);
+  log.splice(0, Math.max(0, log.length - 14));
+  $("#log").innerHTML = [...log].reverse().map((e) => `<li class="${esc(e.kind)}">${clock(e.t).slice(6)} ${esc(e.text)}</li>`).join("");
+}
+
+function renderCard(c: Extract<ServerMessage, { type: "card" }>) {
+  const v = world!.get(c.villagerId);
+  const why = !c.last ? "" : c.last.budget ? ` <small>(${esc(c.last.budget.replace(/_/g, " "))})</small>`
+    : c.last.fallback ? " <small>(model unavailable, followed schedule)</small>"
+    : !c.last.validFirstTry && c.last.attempts > 1 ? " <small>(fixed after validator feedback)</small>" : "";
   $("#card").className = "";
   $("#card").innerHTML = `
-    <h3>${s.v.name}</h3><div class="role">the ${s.v.role} · works at the ${s.v.workplace} ${s.v.work_hours[0]}:00–${s.v.work_hours[1]}:00</div>
-    <div class="doing">Now: <b>${s.doing}</b></div>
-    <div>Last decision: ${s.last ? badge(s.last.source) + why(s.last) : "—"}</div>
-    <div class="facts">${(facts[s.v.id] ?? []).join(" · ")}</div>
-    <ul>${mem.map((m) => `<li>${clock(m.t).slice(6)} ${escapeHtml(m.text)}</li>`).join("") || "<li>no memories yet</li>"}</ul>`;
+    <h3>${esc(v.name)}</h3><div class="role">the ${esc(v.role)} · works at the ${esc(v.workplace)} ${v.work_hours[0]}:00–${v.work_hours[1]}:00</div>
+    <div class="doing">Now: <b>${esc(c.doing)}</b></div>
+    <div>Last decision: ${c.last ? badge(c.last.source) + why : "—"}</div>
+    <div class="facts">${v.facts.map(esc).join(" · ")}</div>
+    <ul>${c.memories.map((m) => `<li>${clock(m.t).slice(6)} ${esc(m.text)}</li>`).join("") || "<li>no memories yet</li>"}</ul>`;
 }
 
-function renderChatAccess(scene: VillageScene) {
-  const near = selected ? scene.near(selected) : false;
+function renderChatAccess() {
+  if (!world) return;
+  const near = selected ? world.near(selected) : false;
+  const input = $("#chatinput") as HTMLInputElement;
   $("#chat").hidden = !selected;
-  ($("#chatinput") as HTMLInputElement).disabled = !near;
+  input.disabled = !near;
   ($("#chatform button") as HTMLButtonElement).disabled = !near;
-  ($("#chatinput") as HTMLInputElement).placeholder = near ? `Say something to ${village.get(selected!).v.name}…` : "Walk closer to talk…";
+  input.placeholder = near ? `Say something to ${world.get(selected!).name}…` : "Walk closer to talk…";
 }
 
-function renderLog() {
-  if (village.log.length === lastLog) return;
-  lastLog = village.log.length;
-  $("#log").innerHTML = village.log.slice(-14).reverse()
-    .map((e) => `<li class="${e.kind}">${clock(e.t).slice(6)} ${escapeHtml(e.text)}</li>`).join("");
+function chat(html: string, id?: string) {
+  $("#chatlog").insertAdjacentHTML("beforeend", `<p${id ? ` id="${id}"` : ""}>${html}</p>`);
+  $("#chatlog").scrollTop = 1e9;
 }
 
-function escapeHtml(s: string) {
-  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-}
-
-const scene = new VillageScene(village, {
-  onSelect: (id) => { selected = id; $("#chatlog").innerHTML = ""; renderCard(); renderChatAccess(scene); },
-  onTick: () => { $("#clock").textContent = clock(village.t); renderLog(); if (selected) renderCard(); renderChatAccess(scene); },
-  speed: () => msPerMinute,
-});
-
-new Phaser.Game({
-  type: Phaser.AUTO, parent: "game", width: GRID.w * TILE, height: GRID.h * TILE, backgroundColor: "#1d2126",
-  scene, scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-});
-
-document.querySelectorAll<HTMLButtonElement>(".speed button").forEach((b) => b.addEventListener("click", () => {
-  document.querySelectorAll(".speed button").forEach((x) => x.classList.remove("on"));
-  b.classList.add("on");
-  const v = Number(b.dataset.speed);
-  msPerMinute = v === 0 ? 0 : 750 / v;
-}));
-
-$("#chatform").addEventListener("submit", async (ev) => {
+$("#chatform").addEventListener("submit", (ev) => {
   ev.preventDefault();
   const input = $("#chatinput") as HTMLInputElement;
   const message = input.value.trim();
-  if (!message || !selected) return;
-  const s = village.get(selected);
+  if (!message || !selected || !world) return;
   input.value = "";
-  $("#chatlog").insertAdjacentHTML("beforeend", `<p class="you">You: ${escapeHtml(message)}</p>`);
-  village.playerTells(selected, message);
-  try {
-    const memories = s.memory.retrieve(village.t, message);
-    const r = await talk(selected, message, memories, village.perception(s));
-    s.say = { text: r.reply, until: village.t + 20 };
-    village.remember(selected, { text: `I told the visitor: ${r.reply.slice(0, 160)}`, importance: 3, about: ["player"] });
-    $("#chatlog").insertAdjacentHTML("beforeend", `<p><b>${s.v.name}:</b> ${escapeHtml(r.reply)} ${badge(r.source)}</p>`);
-  } catch {
-    $("#chatlog").insertAdjacentHTML("beforeend", `<p><i>${s.v.name} didn't hear you (server unreachable).</i></p>`);
-  }
-  $("#chatlog").scrollTop = 1e9;
-  renderCard();
+  chat(`<span class="you">You: ${esc(message)}</span>`);
+  chat(`<i>${esc(world.get(selected).name)} is thinking…</i>`, "pending");
+  send({ type: "talk", villagerId: selected, message });
 });
 
-health().then((h) => {
-  const el = $("#mode");
-  el.textContent = h.mode === "live" ? "live gemini" : h.mode;
-  el.className = `badge ${h.mode === "live" ? "live" : "mock"}`;
-});
-
-// test hook for scripts/smoke.mjs; stripped from production builds
-if (import.meta.env.DEV) (window as any).__aiv = { village, scene, select: (id: string) => scene["hooks"].onSelect(id) };
+connect();

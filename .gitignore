@@ -12,3 +12,8 @@ node_modules/
 dist/
 .vercel/
 .DS_Store
+.wrangler/
+.dev.vars
+playwright-report/
+test-results/
+eval/results/*-offline.json

@@ -49,7 +49,7 @@ export async function callRole(role: Role, body: object, key: string, fetchImpl:
       continue;
     }
     if (res.ok) {
-      const json = await res.json();
+      const json: any = await res.json();
       const finish = json?.candidates?.[0]?.finishReason;
       if (finish && finish !== "STOP") note(role, model, `finish ${finish}`);   // e.g. MAX_TOKENS, SAFETY
       return { json, model, ms: Date.now() - t0 };
