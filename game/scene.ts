@@ -9,8 +9,27 @@ export const TILE = 22;
 export const COLORS = [0xe76f51, 0xf4a261, 0x2a9d8f, 0x8ab17d, 0xe9c46a, 0x9b5de5, 0x4cc9f0, 0xf15bb5];
 const KIND_COLOR = { work: 0x9c6b4a, public: 0x5f7f9c, home: 0xb5835a } as const;
 const px = (tile: number) => tile * TILE + TILE / 2;
+/** draw at the screen's real pixel density so text and shapes stay sharp when the canvas is scaled up */
+export const ZOOM = Math.min(3, Math.max(1, Math.ceil((window.devicePixelRatio || 1) * 1.5)));
+const TEXT = { resolution: ZOOM };
 
-interface Sprite { body: Phaser.GameObjects.Container; status: Phaser.GameObjects.Text; bubble: Phaser.GameObjects.Text }
+const ROLE_ICON: Record<string, string> = { baker: "🍞", blacksmith: "🔨", healer: "🩺", herbalist: "🌿", teacher: "📚",
+                                            guard: "🛡️", fisher: "🎣", trader: "💰" };
+const PLACE_ICON: Record<string, string> = { cafe: "☕", park: "🌳", market: "🛒", garden: "🌿", dock: "⚓", school: "📚",
+                                             clinic: "🩺", bakery: "🍞", forge: "🔨", gate: "🛡️" };
+
+/** what the villager is up to, as one icon above their head */
+export function activityIcon(v: ViewVillager): string {
+  if (v.asleep) return "💤";
+  if (v.doing.startsWith("talking")) return "💬";
+  if (v.walking) return "🚶";
+  if (v.place === v.workplace) return ROLE_ICON[v.role] ?? "✨";
+  if (v.place?.startsWith("house")) return "🏠";
+  return (v.place && PLACE_ICON[v.place]) ?? "✨";
+}
+
+interface Sprite { body: Phaser.GameObjects.Container; figure: Phaser.GameObjects.Container; status: Phaser.GameObjects.Text;
+                   bubble: Phaser.GameObjects.Text; phase: number }
 
 export interface SceneHooks {
   onSelect(id: string): void;
@@ -31,6 +50,7 @@ export class VillageScene extends Phaser.Scene {
   constructor(private world: ClientWorld, private hooks: SceneHooks) { super("village"); }
 
   create() {
+    this.cameras.main.setZoom(ZOOM).centerOn((GRID.w * TILE) / 2, (GRID.h * TILE) / 2);
     const g = this.add.graphics();
     g.fillStyle(0x7fb069).fillRect(0, 0, GRID.w * TILE, GRID.h * TILE);
     g.fillStyle(0xd9c8a0);   // cosmetic roads
@@ -41,14 +61,15 @@ export class VillageScene extends Phaser.Scene {
       g.fillStyle(p.id === "park" ? 0x4f8a3c : p.id === "garden" ? 0x6b9e4a : KIND_COLOR[p.kind]);
       g.fillRoundedRect(p.x * TILE, p.y * TILE, p.w * TILE, p.h * TILE, 6);
       g.fillStyle(0x3b2a1e).fillRect(p.door.x * TILE + 6, (p.door.y - 1) * TILE + TILE - 5, TILE - 12, 5);
-      this.add.text((p.x + p.w / 2) * TILE, (p.y + p.h / 2) * TILE, `${p.emoji} ${p.label}`, {
-        fontSize: "12px", color: "#fff", fontStyle: "bold", stroke: "#0006", strokeThickness: 3,
+      // label near the top of the building, so speech bubbles from villagers at the door don't cover it
+      this.add.text((p.x + p.w / 2) * TILE, p.y * TILE + 13, `${p.emoji} ${p.label}`, {
+        ...TEXT, fontSize: "12px", color: "#fff", fontStyle: "bold", stroke: "#0006", strokeThickness: 3,
       }).setOrigin(0.5);
     }
     this.world.villagers.forEach((v, i) => this.sprites.set(v.id, this.makeVillager(v, COLORS[i % COLORS.length])));
     this.player = this.makeStar(this.world.me.x, this.world.me.y, 0xffffff, "you").setDepth(6);
     this.night = this.add.rectangle(0, 0, GRID.w * TILE, GRID.h * TILE, 0x0b1430, 0).setOrigin(0).setDepth(8);
-    this.clockText = this.add.text(8, 6, "", { fontSize: "13px", color: "#fff", stroke: "#000", strokeThickness: 3 }).setDepth(9);
+    this.clockText = this.add.text(8, 6, "", { ...TEXT, fontSize: "13px", color: "#fff", stroke: "#000", strokeThickness: 3 }).setDepth(9);
     this.keys = this.input.keyboard!.addKeys("W,A,S,D,UP,DOWN,LEFT,RIGHT", false) as Record<string, Phaser.Input.Keyboard.Key>;
     this.input.on("pointerdown", (p: Phaser.Input.Pointer, over: unknown[]) => {
       if (over.length) return;   // clicked a villager
@@ -59,25 +80,28 @@ export class VillageScene extends Phaser.Scene {
   private makeStar(x: number, y: number, color: number, label: string) {
     return this.add.container(px(x), px(y), [
       this.add.star(0, 0, 5, 5, 11, color).setStrokeStyle(2, 0x1d2126),
-      this.add.text(0, 14, label, { fontSize: "10px", color: "#fff", stroke: "#000", strokeThickness: 2 }).setOrigin(0.5, 0),
+      this.add.text(0, 14, label, { ...TEXT, fontSize: "10px", color: "#fff", stroke: "#000", strokeThickness: 2 }).setOrigin(0.5, 0),
     ]).setDepth(5);
   }
 
   private makeVillager(v: ViewVillager, color: number): Sprite {
-    const disc = this.add.circle(0, 0, 9, color).setStrokeStyle(2, 0x1d2126);
-    const initial = this.add.text(0, 0, v.name[0], { fontSize: "11px", color: "#1d2126", fontStyle: "bold" }).setOrigin(0.5);
-    const name = this.add.text(0, 12, v.name, { fontSize: "10px", color: "#fff", stroke: "#000", strokeThickness: 2 }).setOrigin(0.5, 0);
-    const status = this.add.text(0, -22, "", { fontSize: "13px" }).setOrigin(0.5);
-    const bubble = this.add.text(0, -40, "", {
-      fontSize: "10px", color: "#1d2126", backgroundColor: "#fffbe9", padding: { x: 4, y: 2 }, wordWrap: { width: 150 },
-    }).setOrigin(0.5, 1).setVisible(false);
-    const body = this.add.container(px(v.pos.x), px(v.pos.y), [disc, initial, name, status, bubble]).setDepth(4);
+    const figure = this.add.container(0, 0, [
+      this.add.circle(0, 0, 9, color).setStrokeStyle(2, 0x1d2126),
+      this.add.text(0, 0, v.name[0], { ...TEXT, fontSize: "11px", color: "#1d2126", fontStyle: "bold" }).setOrigin(0.5),
+    ]);
+    const name = this.add.text(0, 12, v.name, { ...TEXT, fontSize: "10px", color: "#fff", stroke: "#000", strokeThickness: 2 }).setOrigin(0.5, 0);
+    const status = this.add.text(0, -20, "", { ...TEXT, fontSize: "13px" }).setOrigin(0.5);
+    const body = this.add.container(px(v.pos.x), px(v.pos.y), [figure, name, status]).setDepth(4);
     body.setSize(22, 22).setInteractive({ cursor: "pointer" }).on("pointerdown", () => this.hooks.onSelect(v.id));
-    return { body, status, bubble };
+    // speech bubbles live on their own top layer, above buildings, labels and other villagers
+    const bubble = this.add.text(0, 0, "", {
+      ...TEXT, fontSize: "10px", color: "#1d2126", backgroundColor: "#fffbe9", padding: { x: 5, y: 3 }, wordWrap: { width: 150 },
+    }).setOrigin(0.5, 1).setVisible(false).setDepth(7);
+    return { body, figure, status, bubble, phase: Math.random() * Math.PI * 2 };
   }
 
-  update(_: number, dt: number) {
-    for (const v of this.world.villagers) this.drawVillager(v);
+  update(time: number, dt: number) {
+    for (const v of this.world.villagers) this.drawVillager(v, time);
     this.drawOthers();
     this.movePlayer(dt);
     const me = this.world.me;
@@ -89,12 +113,15 @@ export class VillageScene extends Phaser.Scene {
     this.clockText.setText(clock(this.world.t));
   }
 
-  private drawVillager(v: ViewVillager) {
+  private drawVillager(v: ViewVillager, time: number) {
     const sp = this.sprites.get(v.id)!;
     sp.body.x += (px(v.pos.x) - sp.body.x) * 0.15;
     sp.body.y += (px(v.pos.y) - sp.body.y) * 0.15;
-    sp.status.setText(v.asleep ? "💤" : v.doing.startsWith("talking") ? "💬" : v.walking ? "🚶" : "");
-    sp.bubble.setText(v.say ?? "").setVisible(Boolean(v.say));
+    // small signs of life: a bounce while walking, gentle breathing while busy, still while asleep
+    const speed = v.walking ? 90 : 600, height = v.asleep ? 0 : v.walking ? 2.5 : 1;
+    sp.figure.y = -Math.abs(Math.sin(time / speed + sp.phase)) * height;
+    sp.status.setText(activityIcon(v));
+    sp.bubble.setText(v.say ?? "").setVisible(Boolean(v.say)).setPosition(sp.body.x, sp.body.y - 30);
   }
 
   private drawOthers() {

@@ -9,6 +9,7 @@ export type RosterEntry = Welcome["roster"][number];
 
 export interface ViewVillager extends RosterEntry {
   pos: { x: number; y: number };
+  place: string | null;
   doing: string;
   asleep: boolean;
   walking: boolean;
@@ -25,7 +26,7 @@ export class ClientWorld {
 
   constructor(w: Welcome) {
     this.me = { ...w.you };
-    this.villagers = w.roster.map((r) => ({ ...r, pos: { x: 0, y: 0 }, doing: "", asleep: false, walking: false, say: null }));
+    this.villagers = w.roster.map((r) => ({ ...r, pos: { x: 0, y: 0 }, place: null, doing: "", asleep: false, walking: false, say: null }));
     this.byId = Object.fromEntries(this.villagers.map((v) => [v.id, v]));
     this.apply(w.tick);
   }
@@ -45,7 +46,7 @@ export class ClientWorld {
     this.t = tick.t;
     for (const s of tick.villagers) {
       const v = this.byId[s.id];
-      if (v) Object.assign(v, { pos: { x: s.x, y: s.y }, doing: s.doing, asleep: s.asleep, walking: s.walking, say: s.say });
+      if (v) Object.assign(v, { pos: { x: s.x, y: s.y }, place: s.place, doing: s.doing, asleep: s.asleep, walking: s.walking, say: s.say });
     }
     this.others = tick.players.filter((p) => p.id !== this.me.id);
     const mine = tick.players.find((p) => p.id === this.me.id);

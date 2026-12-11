@@ -41,6 +41,9 @@ export interface SavedVillage {
   log: SimEvent[];
 }
 
+/** what the listener says back in the speech bubble (the topic itself comes from the model or the mock) */
+const REACTIONS = ["Oh, really?", "Ha, so true!", "Mm-hm, go on.", "I heard that too!", "Is that so?", "You don't say!", "Tell me more."];
+
 const MAX_LOG = 1000, MAX_DECISIONS = 2000;   // a server village runs for weeks: keep memory bounded
 
 export interface SimEvent { t: number; kind: "decision" | "arrive" | "talk" | "gossip" | "player"; text: string; ids: string[] }
@@ -158,7 +161,6 @@ export class Village {
         s.target = a.place;
         s.place = null;
         s.busyUntil = this.t + Math.ceil(s.path.length / TILES_PER_MINUTE);
-        if (a.reason) s.say = { text: a.reason, until: this.t + 20 };
         break;
       }
       case "do_activity":
@@ -186,7 +188,7 @@ export class Village {
       s.doing = `talking with ${(s === a ? b : a).v.name}`;
     }
     a.say = { text: lines?.a ?? topic, until: this.t + TALK_MINUTES };
-    b.say = { text: lines?.b ?? "…", until: this.t + TALK_MINUTES };
+    b.say = { text: lines?.b ?? REACTIONS[[...topic].reduce((h, c) => h + c.charCodeAt(0), 0) % REACTIONS.length], until: this.t + TALK_MINUTES };
     this.remember(a.v.id, { text: `I talked with ${b.v.name} about ${topic}`, importance: 4, about: [b.v.id] });
     this.remember(b.v.id, { text: `${a.v.name} talked to me about ${topic}`, importance: 4, about: [a.v.id] });
     this.emit({ kind: "talk", text: `${a.v.name} talked with ${b.v.name} about ${topic}`, ids: [a.v.id, b.v.id] });

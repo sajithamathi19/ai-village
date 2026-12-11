@@ -5,7 +5,7 @@ import { clock } from "../agents/memory";
 import { GRID } from "../agents/world";
 import type { ServerMessage } from "../server/village-server";
 import { ClientWorld } from "./client-world";
-import { TILE, VillageScene } from "./scene";
+import { TILE, VillageScene, ZOOM } from "./scene";
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -84,7 +84,7 @@ function start(w: ClientWorld) {
     onMove: (x, y) => send({ type: "move", x, y }),
   });
   new Phaser.Game({
-    type: Phaser.AUTO, parent: "game", width: GRID.w * TILE, height: GRID.h * TILE, backgroundColor: "#1d2126",
+    type: Phaser.AUTO, parent: "game", width: GRID.w * TILE * ZOOM, height: GRID.h * TILE * ZOOM, backgroundColor: "#1d2126",
     scene, scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   });
   // test hook for the end-to-end tests; stripped from production builds

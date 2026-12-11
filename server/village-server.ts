@@ -35,7 +35,7 @@ export type ServerMessage =
 
 interface Tick {
   t: number;
-  villagers: { id: string; x: number; y: number; doing: string; asleep: boolean; walking: boolean; say: string | null }[];
+  villagers: { id: string; x: number; y: number; place: string | null; doing: string; asleep: boolean; walking: boolean; say: string | null }[];
   players: { id: string; name: string; x: number; y: number }[];
   events: SimEvent[];
 }
@@ -167,7 +167,7 @@ export class VillageServer {
     const v = this.village;
     return {
       t: v.t, events,
-      villagers: v.villagers.map((s) => ({ id: s.v.id, x: s.pos.x, y: s.pos.y, doing: s.doing, asleep: s.asleep,
+      villagers: v.villagers.map((s) => ({ id: s.v.id, x: s.pos.x, y: s.pos.y, place: s.place, doing: s.doing, asleep: s.asleep,
                                            walking: s.path.length > 0, say: s.say && s.say.until > v.t ? s.say.text : null })),
       players: [...this.players.values()].map(({ id, name, pos }) => ({ id, name, ...pos })),
     };
