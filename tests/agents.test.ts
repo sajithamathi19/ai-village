@@ -218,3 +218,23 @@ describe("a lively village without the model", () => {
     expect(village.log.filter((e) => e.kind === "talk").length).toBeGreaterThan(5);
   });
 });
+
+describe("pathfinding", () => {
+  it("every step of every path is one tile and walkable, including paths to the map edges", () => {
+    const tiles = [];
+    for (let y = 0; y < 28; y++) for (let x = 0; x < 40; x++) if (!isBlocked(x, y)) tiles.push({ x, y });
+    const edges = tiles.filter((t) => t.x === 0 || t.x === 39 || t.y === 0 || t.y === 27);
+    let checked = 0;
+    for (const from of tiles.filter((_, i) => i % 37 === 0)) {
+      for (const to of edges.filter((_, i) => i % 5 === 0)) {
+        let at = from;
+        for (const step of findPath(from, to)) {
+          expect(Math.max(Math.abs(step.x - at.x), Math.abs(step.y - at.y))).toBe(1);
+          expect(isBlocked(step.x, step.y)).toBe(false);
+          at = step; checked++;
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(1000);
+  });
+});

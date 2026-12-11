@@ -50,6 +50,10 @@ Small samples: the report gives 95% intervals for every rate.
 - **Persistent**: the village is saved to the Durable Object's SQLite every game hour and when the last
   player leaves, then restored on start. Verified across a real process restart (same game time and
   memories after the restart).
+- **Slow model calls never block the game** (load test, `scripts/load_test.ts`): 40 bot players walking
+  and chatting for 2 minutes while every model call took 3.3 s (the measured Gemini p95). Every player
+  still got a tick every **1,003 ms (p50) / 1,009 ms (p99)**, 0 of 31,599 moves were wrongly rejected, and
+  chat replies took 3.3 s, which is just the model's time. Result: `eval/results/2026-12-11-load-40-players.json`.
 - **Cheap by design**: the village pauses when nobody is online, one global budget covers every player, and
   each player gets 3 messages a minute on top of a global chat limit.
 
@@ -110,7 +114,7 @@ npm run dev                       # http://localhost:5173: the Worker + Durable 
 # real Gemini: put GEMINI_API_KEY in .env (see .env.example), then
 npm run dev -- --var MOCK_AI:0    # open two browser windows to see the shared village
 
-npm test                          # 50 unit tests: agents, server (fake fetch), shared village (fake sockets)
+npm test                          # 53 unit tests: agents, server (fake fetch), shared village (fake sockets)
 .venv/bin/python -m pytest tests  # 19 Python tests: pipeline, art
 npm run test:e2e                  # 8 end-to-end tests in real Chrome against the real Worker + SQLite
 npm run eval:offline              # router / memory / gossip metrics, no API calls

@@ -1,0 +1,24 @@
+{
+  "bots": 40,
+  "connected": 40,
+  "seconds": 122,
+  "ticks_received": 4783,
+  "tick_gap_ms": {
+    "p50": 1003,
+    "p95": 1006,
+    "p99": 1009,
+    "max": 1018
+  },
+  "moves_sent": 31599,
+  "moves_rejected": 0,
+  "chats_sent": 202,
+  "replies": 162,
+  "rate_limited": 35,
+  "too_far": 0,
+  "chat_reply_ms": {
+    "p50": 3305,
+    "p95": 3306
+  },
+  "_how": "scripts/load_test.ts against wrangler dev (local workerd, the same runtime as production), MOCK_AI=1 with MOCK_LATENCY_MS=3300 so every villager decision and chat reply takes as long as the measured Gemini p95",
+  "run_at": "2026-12-11T14:52"
+}

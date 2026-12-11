@@ -33,6 +33,10 @@ export function makeEnv(): Env {
 const DECIDE_PER_MINUTE = Number(process.env.DECIDE_PER_MINUTE ?? 8);
 const TALK_PER_MINUTE = Number(process.env.TALK_PER_MINUTE ?? 6);
 
+// load tests only: make mock answers as slow as the real model (measured p95 is about 3.3 s)
+const MOCK_LATENCY_MS = Number(process.env.MOCK_LATENCY_MS ?? 0);
+const mockDelay = () => (MOCK_LATENCY_MS > 0 ? new Promise((r) => setTimeout(r, MOCK_LATENCY_MS)) : Promise.resolve());
+
 export class HttpError extends Error { constructor(public status: number, message: string) { super(message); } }
 
 // ── input checks: the browser is untrusted, so bound every field before it reaches a prompt ──────────────
@@ -69,6 +73,7 @@ export async function handleDecide(body: any, client: string, env: Env): Promise
   ctx.selfId = p.id;   // the client can't decide on behalf of someone else
 
   if (env.mock) {
+    await mockDelay();
     return decide(p, perception, ctx, async () => ({ action: mockDecide(p, perception, memories), source: "mock" }));
   }
   const allowed = await env.budget.allow(`decide:${client}`, DECIDE_PER_MINUTE);
@@ -115,7 +120,7 @@ export async function handleTalk(body: any, client: string, env: Env): Promise<{
   if (!message) throw new HttpError(400, "empty message");
   const memories = memoriesIn(body?.memories);
   const perception = body?.perception ? perceptionIn(body.perception) : undefined;
-  if (env.mock) return { reply: mockReply(p, message), source: "mock" };
+  if (env.mock) { await mockDelay(); return { reply: mockReply(p, message), source: "mock" }; }
   const allowed = await env.budget.allow(`talk:${client}`, TALK_PER_MINUTE);
   if (!allowed.ok) return { reply: mockReply(p, message), source: "scripted", budget: allowed.reason };
   try {

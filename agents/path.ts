@@ -14,6 +14,7 @@ export function findPath(from: Tile, to: Tile): Tile[] {
     if (key(cur) === goal) break;
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const n = { x: cur.x + dx, y: cur.y + dy };
+      if (n.x < 0 || n.y < 0 || n.x >= GRID.w || n.y >= GRID.h) continue;   // off the map (keys would wrap rows)
       const k = key(n);
       if (prev.has(k) || (isBlocked(n.x, n.y) && k !== goal)) continue;
       prev.set(k, key(cur));
