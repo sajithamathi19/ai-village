@@ -6,6 +6,9 @@ import { TALK_RANGE } from "../agents/validator";
 import { GRID, isBlocked, PLACES } from "../agents/world";
 
 export const TILE = 22;
+// Nano Banana sprites made offline by scripts/make_art.py; villagers without one are drawn as coloured discs
+const SPRITES = import.meta.glob("./sprites/*.png", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
+const spriteUrl = (id: string) => SPRITES[`./sprites/${id}.png`];
 export const COLORS = [0xe76f51, 0xf4a261, 0x2a9d8f, 0x8ab17d, 0xe9c46a, 0x9b5de5, 0x4cc9f0, 0xf15bb5];
 const KIND_COLOR = { work: 0x9c6b4a, public: 0x5f7f9c, home: 0xb5835a } as const;
 
@@ -28,6 +31,13 @@ export class VillageScene extends Phaser.Scene {
   private moveCooldown = 0;
 
   constructor(private village: Village, private hooks: SceneHooks) { super("village"); }
+
+  preload() {
+    for (const s of this.village.villagers) {
+      const url = spriteUrl(s.v.id);
+      if (url) this.load.image(`sprite-${s.v.id}`, url);
+    }
+  }
 
   create() {
     const g = this.add.graphics();
@@ -59,14 +69,16 @@ export class VillageScene extends Phaser.Scene {
   }
 
   private makeVillager(s: VillagerState, color: number): Sprite {
-    const disc = this.add.circle(0, 0, 9, color).setStrokeStyle(2, 0x1d2126);
-    const initial = this.add.text(0, 0, s.v.name[0], { fontSize: "11px", color: "#1d2126", fontStyle: "bold" }).setOrigin(0.5);
+    const look: Phaser.GameObjects.GameObject[] = this.textures.exists(`sprite-${s.v.id}`)
+      ? [this.add.image(0, -4, `sprite-${s.v.id}`).setDisplaySize(30, 30)]
+      : [this.add.circle(0, 0, 9, color).setStrokeStyle(2, 0x1d2126),
+         this.add.text(0, 0, s.v.name[0], { fontSize: "11px", color: "#1d2126", fontStyle: "bold" }).setOrigin(0.5)];
     const name = this.add.text(0, 12, s.v.name, { fontSize: "10px", color: "#fff", stroke: "#000", strokeThickness: 2 }).setOrigin(0.5, 0);
     const status = this.add.text(0, -22, "", { fontSize: "13px" }).setOrigin(0.5);
     const bubble = this.add.text(0, -40, "", {
       fontSize: "10px", color: "#1d2126", backgroundColor: "#fffbe9", padding: { x: 4, y: 2 }, wordWrap: { width: 150 },
     }).setOrigin(0.5, 1).setVisible(false);
-    const body = this.add.container(s.pos.x * TILE + TILE / 2, s.pos.y * TILE + TILE / 2, [disc, initial, name, status, bubble]).setDepth(4);
+    const body = this.add.container(s.pos.x * TILE + TILE / 2, s.pos.y * TILE + TILE / 2, [...look, name, status, bubble]).setDepth(4);
     body.setSize(22, 22).setInteractive({ cursor: "pointer" }).on("pointerdown", () => this.hooks.onSelect(s.v.id));
     return { body, status, bubble };
   }
