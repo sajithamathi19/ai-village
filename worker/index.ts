@@ -3,6 +3,7 @@
 import { DurableObject } from "cloudflare:workers";
 import type { SavedVillage } from "../agents/sim";
 import { handleHealth, makeEnv, type Env as AppEnv } from "../server/handlers";
+import { BUILD } from "../server/build";
 import { type Store, VillageServer } from "../server/village-server";
 
 export interface Env {
@@ -19,7 +20,9 @@ export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     if (url.pathname === "/ws" || url.pathname === "/api/health") {
-      return env.VILLAGE.get(env.VILLAGE.idFromName("main")).fetch(req);
+      const fwd = new Request(req);
+      fwd.headers.set("x-build", BUILD);   // the Worker always runs the newest deploy
+      return env.VILLAGE.get(env.VILLAGE.idFromName("main")).fetch(fwd);
     }
     return env.ASSETS.fetch(req);
   },
@@ -58,9 +61,16 @@ export class VillageDO extends DurableObject<Env> {
   }
 
   async fetch(req: Request): Promise<Response> {
+    const latest = req.headers.get("x-build");
+    if (latest && latest !== BUILD) {
+      // this instance is still running an older deploy: save, disconnect everyone, and restart on the new code
+      await this.server.shutdown("updating to a new version");
+      if (this.timer) { clearInterval(this.timer); this.timer = null; }
+      this.ctx.abort("new version deployed");
+    }
     if (new URL(req.url).pathname === "/api/health") {
       const h = await handleHealth(this.appEnv);
-      return Response.json({ ...h, players: this.server.players.size, game_time: this.server.village.t }, { headers: { "cache-control": "no-store" } });
+      return Response.json({ ...h, build: BUILD, players: this.server.players.size, game_time: this.server.village.t }, { headers: { "cache-control": "no-store" } });
     }
     if (req.headers.get("upgrade") !== "websocket") return new Response("expected a WebSocket", { status: 426 });
     const [client, socket] = Object.values(new WebSocketPair());

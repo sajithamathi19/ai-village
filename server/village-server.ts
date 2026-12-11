@@ -14,6 +14,7 @@ import { type Brain, type SavedVillage, type SimEvent, Village } from "../agents
 import type { Decision } from "../agents/types";
 import { TALK_RANGE } from "../agents/validator";
 import { isBlocked } from "../agents/world";
+import { BUILD } from "./build";
 import { handleDecide, handleRoster, handleTalk, type Env } from "./handlers";
 
 export interface Socket { send(data: string): void; close(code?: number, reason?: string): void }
@@ -27,7 +28,7 @@ export interface Store {
 interface Player { id: string; name: string; pos: { x: number; y: number }; socket: Socket; talks: number[]; moves: number[] }
 
 export type ServerMessage =
-  | { type: "welcome"; you: { id: string; name: string; x: number; y: number }; roster: ReturnType<typeof handleRoster>; mode: string; tick: Tick }
+  | { type: "welcome"; build: string; you: { id: string; name: string; x: number; y: number }; roster: ReturnType<typeof handleRoster>; mode: string; tick: Tick }
   | ({ type: "tick" } & Tick)
   | { type: "reply"; villagerId: string; reply: string; source: string }
   | { type: "card"; villagerId: string; doing: string; memories: { t: number; text: string }[]; last: Pick<Decision, "source" | "fallback" | "validFirstTry" | "attempts"> & { budget?: string } | null }
@@ -87,7 +88,7 @@ export class VillageServer {
     const name = `${ADJECTIVES[n % ADJECTIVES.length]} ${NOUNS[Math.floor(n / ADJECTIVES.length) % NOUNS.length]}`;
     const p: Player = { id, name, pos: { ...SPAWN }, socket, talks: [], moves: [] };
     this.players.set(id, p);
-    this.send(p, { type: "welcome", you: { id, name, ...p.pos }, roster: handleRoster(), mode: this.env.mock ? "mock" : "live",
+    this.send(p, { type: "welcome", build: BUILD, you: { id, name, ...p.pos }, roster: handleRoster(), mode: this.env.mock ? "mock" : "live",
                    tick: this.snapshot(this.village.log.slice(-14)) });
     return id;
   }
@@ -115,6 +116,13 @@ export class VillageServer {
     this.sentEvents = this.village.log.length;
     this.broadcast({ type: "tick", ...this.snapshot(events) });
     if (this.village.t - this.lastSaveT >= SAVE_EVERY_MINUTES) await this.persist();
+  }
+
+  /** a newer version was deployed: save, and tell every browser to reconnect (they land on the new code) */
+  async shutdown(reason: string) {
+    await this.persist();
+    for (const p of this.players.values()) { try { p.socket.close(1012, reason); } catch { /* already gone */ } }
+    this.players.clear();
   }
 
   async persist() {

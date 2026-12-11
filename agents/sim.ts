@@ -1,11 +1,12 @@
 // The village simulation: clock, walking, actions, conversations, gossip. No rendering and no network,
 // so tests and the eval can run whole village days in milliseconds. The game draws it; a Brain decides.
 import { MemoryStream } from "./memory";
+import { hash } from "./mock";
 import { findPath, type Tile } from "./path";
 import { describeAction } from "./tools";
 import type { Action, Decision, Memory, Perception, ValidationContext, VillagerPublic } from "./types";
 import { TALK_RANGE } from "./validator";
-import { openPlaces, PLACE_BY_ID, PLACES, type PlaceId } from "./world";
+import { isBlocked, openPlaces, PLACE_BY_ID, PLACES, type PlaceId } from "./world";
 
 export type Brain = (v: VillagerPublic, p: Perception, memories: Memory[], ctx: ValidationContext) => Promise<Decision>;
 
@@ -111,6 +112,7 @@ export class Village {
     const started: Promise<void>[] = [];
     for (const s of this.villagers) {
       this.walk(s);
+      this.potter(s);
       const idle = s.path.length === 0 && this.t >= s.busyUntil;
       const nightWake = s.asleep && this.hour === 6 && this.minute === 0;
       if (s.asleep && !nightWake) continue;          // asleep: no model calls until 06:00
@@ -129,6 +131,19 @@ export class Village {
       s.doing = `at the ${PLACE_BY_ID[s.place].label.toLowerCase()}`;
       this.emit({ kind: "arrive", text: `${s.v.name} arrived at the ${PLACE_BY_ID[s.place].label}`, ids: this.atPlace(s.place) });
     }
+  }
+
+  /** While busy at a place, now and then take a step around it (behind the counter, between stalls),
+   *  so a working village looks alive. Pure movement: no decision and no model call. */
+  private potter(s: VillagerState) {
+    if (s.asleep || s.pending || s.path.length || !s.place || this.t >= s.busyUntil || s.doing.startsWith("talking")) return;
+    const h = hash(`${s.v.id}:${this.t}`);
+    if (h % 6) return;                                       // about one step every six game minutes
+    const door = PLACE_BY_ID[s.place].door;
+    const steps = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1]]
+      .map(([dx, dy]) => ({ x: s.pos.x + dx, y: s.pos.y + dy }))
+      .filter((n) => !isBlocked(n.x, n.y) && this.distance(n, door) <= 2);
+    if (steps.length) s.pos = steps[(h >>> 3) % steps.length];
   }
 
   private atPlace(place: PlaceId) {

@@ -11,7 +11,7 @@
     "eval": "tsx eval/run_eval.ts",
     "eval:offline": "tsx eval/run_eval.ts --offline",
     "report": "tsx eval/report.ts",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "node scripts/deploy.mjs"
   },
   "dependencies": {
     "phaser": "^3.90.0"

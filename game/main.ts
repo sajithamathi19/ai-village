@@ -3,6 +3,7 @@
 import Phaser from "phaser";
 import { clock } from "../agents/memory";
 import { GRID } from "../agents/world";
+import { BUILD } from "../server/build";
 import type { ServerMessage } from "../server/village-server";
 import { ClientWorld } from "./client-world";
 import { TILE, VillageScene, ZOOM } from "./scene";
@@ -38,6 +39,7 @@ function connect() {
 function onMessage(m: ServerMessage) {
   switch (m.type) {
     case "welcome":
+      if (m.build !== BUILD && m.build !== "dev" && BUILD !== "dev") { location.reload(); return; }   // a new version is live
       if (world) world.rejoin(m);   // reconnected: same scene, new identity and snapshot
       else start((world = new ClientWorld(m)));
       $("#you").textContent = m.you.name;
@@ -108,7 +110,7 @@ function renderCard(c: Extract<ServerMessage, { type: "card" }>) {
     <h3>${esc(v.name)}</h3><div class="role">the ${esc(v.role)} · works at the ${esc(v.workplace)} ${v.work_hours[0]}:00–${v.work_hours[1]}:00</div>
     <div class="doing">Now: <b>${esc(c.doing)}</b></div>
     <div>Last decision: ${c.last ? badge(c.last.source) + why : "—"}</div>
-    <div class="facts">${v.facts.map(esc).join(" · ")}</div>
+    <div class="facts"><b>About ${esc(v.name)}:</b> ${v.facts.map(esc).join(" · ")}</div>
     <ul>${c.memories.map((m) => `<li>${clock(m.t).slice(6)} ${esc(m.text)}</li>`).join("") || "<li>no memories yet</li>"}</ul>`;
 }
 

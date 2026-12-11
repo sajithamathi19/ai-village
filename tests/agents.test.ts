@@ -190,3 +190,31 @@ describe("router", () => {
     console.log(`router: ${asked}/${total} decisions needed the model (${Math.round((100 * asked) / total)}%)`);
   });
 });
+
+describe("a lively village without the model", () => {
+  const scripted: Brain = async (v, p, _m, c) => decide(v, p, c, async () => ({ action: scriptedAction(v, p), source: "scripted" }));
+
+  it("villagers potter around their place while busy, never into walls or far from the door", async () => {
+    const village = new Village(ROSTER, scripted);
+    let moves = 0;
+    for (let i = 0; i < 6 * 60; i++) {                           // 06:00 -> 12:00
+      const before = village.villagers.map((s) => ({ ...s.pos }));
+      await Promise.all(village.tick());
+      village.villagers.forEach((s, j) => {
+        expect(isBlocked(s.pos.x, s.pos.y)).toBe(false);
+        if (!s.path.length && s.place && (s.pos.x !== before[j].x || s.pos.y !== before[j].y)) {
+          moves++;
+          expect(village.distance(s.pos, PLACE_BY_ID[s.place].door)).toBeLessThanOrEqual(2);
+        }
+      });
+    }
+    expect(moves).toBeGreaterThan(100);                           // ~8 villagers × 6 hours, about one step per 6 min
+  });
+
+  it("even the scripted schedule makes villagers chat in their free time, and every action stays valid", async () => {
+    const village = new Village(ROSTER, scripted);
+    await village.run(24 * 60);
+    expect(village.decisions.every((x) => !x.d.fallback)).toBe(true);
+    expect(village.log.filter((e) => e.kind === "talk").length).toBeGreaterThan(5);
+  });
+});
