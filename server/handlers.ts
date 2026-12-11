@@ -10,7 +10,7 @@ import { DECIDE_RULES, decisionText, personaBlock, sanitize, type Persona } from
 import { parseToolCall, toolDeclarations } from "../agents/tools";
 import type { Decision, Memory, Perception, ValidationContext } from "../agents/types";
 import { clock } from "../agents/memory";
-import { defaultBudget, type Budget } from "./budget";
+import { memoryBudget, type Budget } from "./budget";
 import { AllModelsFailed, callRole, type Role, completeText, coolingDown, recentFailures, firstFunctionCall, usage } from "./gemini";
 
 const PERSONAS = villagers as unknown as Persona[];
@@ -25,7 +25,7 @@ export interface Env {
 
 export function makeEnv(): Env {
   return { key: process.env.GEMINI_API_KEY || undefined, mock: process.env.MOCK_AI !== "0" || !process.env.GEMINI_API_KEY,
-           budget: defaultBudget() };
+           budget: memoryBudget() };
 }
 
 // Free-tier Gemini allows roughly 15 requests a minute, so background villagers get a smaller share and the

@@ -155,26 +155,3 @@ describe("model config", () => {
   });
 });
 
-describe("shared budget (Upstash REST)", () => {
-  it("enforces per-minute and daily limits through Redis commands", async () => {
-    const { upstashBudget } = await import("../server/budget");
-    const store = new Map<string, number>();
-    const redis = (async (_url: string, init: any) => {
-      const out = (JSON.parse(init.body) as (string | number)[][]).map(([cmd, key, n]) => {
-        const k = String(key);
-        if (cmd === "INCR") store.set(k, (store.get(k) ?? 0) + 1);
-        if (cmd === "INCRBY") store.set(k, (store.get(k) ?? 0) + Number(n));
-        return { result: cmd === "EXPIRE" ? 1 : store.get(k) ?? null };
-      });
-      return new Response(JSON.stringify(out));
-    }) as unknown as typeof fetch;
-    const b = upstashBudget("https://redis.example", "token", 2, 3, redis, () => 1_000_000);
-    expect(await b.allow("talk:a")).toEqual({ ok: true });
-    expect(await b.allow("talk:a")).toEqual({ ok: true });
-    expect(await b.allow("talk:a")).toEqual({ ok: false, reason: "rate_limited" });
-    expect(await b.allow("talk:b")).toEqual({ ok: true });                       // a different bucket
-    expect(await b.allow("talk:c")).toEqual({ ok: false, reason: "daily_budget_spent" });
-    await b.addTokens(120);
-    expect(await b.stats()).toEqual({ callsToday: 3, dailyLimit: 3, tokensToday: 120 });
-  });
-});

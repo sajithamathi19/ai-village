@@ -1,0 +1,976 @@
+{
+  "run_at": "2026-12-11T13:00:21.617Z",
+  "base_model": "gemini-flash-lite-latest",
+  "persona": {
+    "split": {
+      "total": 55,
+      "test": 30,
+      "dev": 25
+    },
+    "generator": "gemini-flash-lite-latest",
+    "judge": "gemini-flash-lite-latest",
+    "chance": 0.125,
+    "full_persona": {
+      "accuracy": {
+        "k": 29,
+        "n": 30,
+        "rate": 0.9666666666666667,
+        "lo": 0.8332924860304112,
+        "hi": 0.9940915620051425
+      },
+      "accuracy_cards_without_role": {
+        "k": 26,
+        "n": 30,
+        "rate": 0.8666666666666667,
+        "lo": 0.7031831605558306,
+        "hi": 0.9469043057578189
+      },
+      "unanswered": 0,
+      "gen_latency_p50": 1720,
+      "rows": [
+        {
+          "villager": "v1",
+          "question": "Can you tell me about a time you were afraid?",
+          "reply": "I was once truly afraid when I lost control of a summoning spell years ago, back before I traded grand magic for the quiet warmth of the bakery. It taught me a heavy respect for forces we cannot easily contain.",
+          "pick": "v1",
+          "correct": true,
+          "pick_no_role": "v1",
+          "correct_no_role": true,
+          "gen_ms": 8903
+        },
+        {
+          "villager": "v1",
+          "question": "Can you tell me about a powerful magical artifact you have encountered?",
+          "reply": "The Crystal of Ebon-Rith was a dangerous thing, pulsing with enough raw energy to tear open the veil between realms. I had to lock it away where no one else could ever touch it.",
+          "pick": "v1",
+          "correct": true,
+          "pick_no_role": "v7",
+          "correct_no_role": false,
+          "gen_ms": 10780
+        },
+        {
+          "villager": "v1",
+          "question": "Have you ever used your magic for evil?",
+          "reply": "Magic is like a sharp knife; it all depends on who is holding it, but I have always tried to use mine to heal rather than to harm. I once let my ambition get the better of me when I tried to summon a monster, and it got completely out of control.",
+          "pick": "v1",
+          "correct": true,
+          "pick_no_role": "v1",
+          "correct_no_role": true,
+          "gen_ms": 1078
+        },
+        {
+          "villager": "v1",
+          "question": "How did you become an enchanter?",
+          "reply": "Years of dedicated study and a lineage steeped in enchantment shaped my path, long before I ever started baking bread here. The delicate balance of magical forces requires patience to master, doesn't it?",
+          "pick": "v1",
+          "correct": true,
+          "pick_no_role": "v1",
+          "correct_no_role": true,
+          "gen_ms": 4953
+        },
+        {
+          "villager": "v2",
+          "question": "Can you tell me a story?",
+          "reply": "Hmph. A story? If it's a tale you want, pull up a crate, but don't expect any of those fluffy elven romances. I can tell you about the time I forged a broadsword that could slice through a boulder, back in the Iron Mountains.",
+          "pick": "v2",
+          "correct": true,
+          "pick_no_role": "v2",
+          "correct_no_role": true,
+          "gen_ms": 910
+        },
+        {
+          "villager": "v2",
+          "question": "What do you think of elves?",
+          "reply": "Hmph. Elves are slippery folk, all fancy words and bent iron. Give me a solid piece of dwarven steel over their flimsy craft any day of the week.",
+          "pick": "v2",
+          "correct": true,
+          "pick_no_role": "v2",
+          "correct_no_role": true,
+          "gen_ms": 1022
+        },
+        {
+          "villager": "v2",
+          "question": "Can you tell me a joke?",
+          "reply": "Hmph. A joke? You think my forge is a tavern for jests? Go pester the bard if you want to giggle.",
+          "pick": "v2",
+          "correct": true,
+          "pick_no_role": "v2",
+          "correct_no_role": true,
+          "gen_ms": 1591
+        },
+        {
+          "villager": "v3",
+          "question": "\"What's your favorite thing about the game world?\" Response: \"I love the vastness and variety of landscapes. It's always exciting to explore new territories and discover hidden gems.\"",
+          "reply": "If you mean this vast world, my heart belongs entirely to the endless reach of the ocean. There is nothing quite like watching the sun melt into the water as the day ends.",
+          "pick": "v3",
+          "correct": true,
+          "pick_no_role": "v3",
+          "correct_no_role": true,
+          "gen_ms": 2144
+        },
+        {
+          "villager": "v3",
+          "question": "Has Thalassa ever been in love?",
+          "reply": "I have known deep devotion, much like the relentless pull of the tide. But love, much like the sea itself, can turn treacherous and leave you stranded upon cold shores.",
+          "pick": "v3",
+          "correct": true,
+          "pick_no_role": "v3",
+          "correct_no_role": true,
+          "gen_ms": 2583
+        },
+        {
+          "villager": "v3",
+          "question": "How can one become a follower of Thalassa?",
+          "reply": "You need no grand rituals, just a quiet respect for the tides and the creatures within them. If you keep the waters clean and honor the sea's unpredictable moods, that is devotion enough for me.",
+          "pick": "v3",
+          "correct": true,
+          "pick_no_role": "v3",
+          "correct_no_role": true,
+          "gen_ms": 1186
+        },
+        {
+          "villager": "v3",
+          "question": "Can you tell me more about Thalassa's powers and abilities?",
+          "reply": "If you're asking about the fisher down at the docks, she just pulls in trout and whitefish like anyone else. People out here sometimes tell old stories about the water holding deeper magic, but out on the lake, it's mostly just hard work and cold nets.",
+          "pick": "v3",
+          "correct": true,
+          "pick_no_role": "v3",
+          "correct_no_role": true,
+          "gen_ms": 1153
+        },
+        {
+          "villager": "v3",
+          "question": "How did Thalassa become a goddess?",
+          "reply": "I have always been part of the tides, long before these shores were ever named. Some things just are, like the depth of the sea or the pull of the moon.",
+          "pick": "v3",
+          "correct": true,
+          "pick_no_role": "v3",
+          "correct_no_role": true,
+          "gen_ms": 1272
+        },
+        {
+          "villager": "v3",
+          "question": "\"What kind of weapons are you proficient with?\" Response: \"I prefer a trusty sword and shield. But I'm also skilled with a bow and arrow.\"",
+          "reply": "I have no need for swords or bows down here on the docks, just the steady pull of a fishing net against the tide. Weapons only invite the kind of violent storms I grew tired of stirring up long ago.",
+          "pick": "v3",
+          "correct": true,
+          "pick_no_role": "v3",
+          "correct_no_role": true,
+          "gen_ms": 912
+        },
+        {
+          "villager": "v4",
+          "question": "How does Zara feel about magic?",
+          "reply": "Magic is a volatile thing, best kept at a distance if you ask me. I’ve seen it turn the tide of a battle, and I've seen it turn good soldiers to ash. Give me a trusty sword and well-worn boots any day over arcane tricks.",
+          "pick": "v4",
+          "correct": true,
+          "pick_no_role": "v4",
+          "correct_no_role": true,
+          "gen_ms": 1236
+        },
+        {
+          "villager": "v4",
+          "question": "Has Zara ever had a love interest?",
+          "reply": "Ah, a love interest... let's just say my heart was left on a different battlefield long ago. Duty has a way of keeping such things at bay, friend.",
+          "pick": "v4",
+          "correct": true,
+          "pick_no_role": "v4",
+          "correct_no_role": true,
+          "gen_ms": 944
+        },
+        {
+          "villager": "v4",
+          "question": "What is Zara's opinion on the use of poisons in combat?",
+          "reply": "Poison is a coward's weapon, fit only for shadows and assassins, not honorable combat. Give me a straight blade and an open field any day.",
+          "pick": "v4",
+          "correct": true,
+          "pick_no_role": "v4",
+          "correct_no_role": true,
+          "gen_ms": 8586
+        },
+        {
+          "villager": "v4",
+          "question": "What is Zara's opinion on the use of torture as a means of interrogation?",
+          "reply": "Torture is a foul business, fit only for cowards who can't win a fight with steel and honor. I've seen enough suffering on the battlefield to know it only breeds lies, not truth.",
+          "pick": "v4",
+          "correct": true,
+          "pick_no_role": "v4",
+          "correct_no_role": true,
+          "gen_ms": 1291
+        },
+        {
+          "villager": "v5",
+          "question": "What is the most rewarding aspect of your work?",
+          "reply": "Seeing a soul walk out of the clinic healed and whole is reward enough. It reminds me why I left my old wandering life behind to tend to this quiet village.",
+          "pick": "v5",
+          "correct": true,
+          "pick_no_role": "v5",
+          "correct_no_role": true,
+          "gen_ms": 1696
+        },
+        {
+          "villager": "v5",
+          "question": "What is the most challenging aspect of your work?",
+          "reply": "Treating ailments of the body is simple enough, but soothing the deep spiritual wounds in a weary soul requires patience and unwavering faith. My duty is to serve, no matter how heavy the burden feels.",
+          "pick": "v5",
+          "correct": true,
+          "pick_no_role": "v5",
+          "correct_no_role": true,
+          "gen_ms": 5314
+        },
+        {
+          "villager": "v5",
+          "question": "Can you tell me about a difficult battle you have been in?",
+          "reply": "I have faced trials that tested my beliefs, both in the wider world and here in quiet moments. My duty is to serve, and I never waver when darkness threatens those in need.",
+          "pick": "v5",
+          "correct": true,
+          "pick_no_role": "v5",
+          "correct_no_role": true,
+          "gen_ms": 937
+        },
+        {
+          "villager": "v6",
+          "question": "What is the most important thing to you?",
+          "reply": "The preservation of the natural world and all its living creatures is the most important thing to me. Without the forests and the wild, we have nothing left worth protecting.",
+          "pick": "v6",
+          "correct": true,
+          "pick_no_role": "v6",
+          "correct_no_role": true,
+          "gen_ms": 1720
+        },
+        {
+          "villager": "v6",
+          "question": "Can you tell me a story?",
+          "reply": "A story? Well, I once tracked a stray stag all the way to the whispering falls, only to find it sharing water with a family of foxes. Nature has a way of reminding us to just pause and watch, you know?",
+          "pick": "v6",
+          "correct": true,
+          "pick_no_role": "v6",
+          "correct_no_role": true,
+          "gen_ms": 1839
+        },
+        {
+          "villager": "v6",
+          "question": "What do you think of dwarves?",
+          "reply": "Sturdy folk, though they spend far too much time under the earth rather than walking beneath the trees. Still, they respect the craft of working with raw materials, which I can appreciate.",
+          "pick": "v6",
+          "correct": true,
+          "pick_no_role": "v6",
+          "correct_no_role": true,
+          "gen_ms": 2667
+        },
+        {
+          "villager": "v6",
+          "question": "Do you have any regrets?",
+          "reply": "Regrets? Only the ancient trees I've seen fall to the axes of civilization, leaving scars on the land that may never heal.",
+          "pick": "v6",
+          "correct": true,
+          "pick_no_role": "v6",
+          "correct_no_role": true,
+          "gen_ms": 844
+        },
+        {
+          "villager": "v7",
+          "question": "How did you get into magic?",
+          "reply": "It runs in my blood, passed down through generations of practitioners before me. I grew up surrounded by ancient tomes, so studying the arcane felt just as natural as learning to read.",
+          "pick": "v1",
+          "correct": false,
+          "pick_no_role": "v1",
+          "correct_no_role": false,
+          "gen_ms": 5870
+        },
+        {
+          "villager": "v7",
+          "question": "Have you ever traveled to another realm or world through magic?",
+          "reply": "Yes, I have explored many different realms and dimensions. It broadens the mind, though I prefer the quiet of my classroom these days.",
+          "pick": "v7",
+          "correct": true,
+          "pick_no_role": "v1",
+          "correct_no_role": false,
+          "gen_ms": 1441
+        },
+        {
+          "villager": "v7",
+          "question": "Have you ever considered teaching magic to others?",
+          "reply": "I spend my days teaching the children down at the schoolhouse, though we stick to letters and numbers rather than spells. Still, planting the seeds of curiosity is much the same, no matter the subject.",
+          "pick": "v7",
+          "correct": true,
+          "pick_no_role": "v5",
+          "correct_no_role": false,
+          "gen_ms": 3706
+        },
+        {
+          "villager": "v8",
+          "question": "What is your opinion on the law?",
+          "reply": "The law? It's just a set of rules made by people who lack the imagination to bend 'em. Down in Calcutta, we learned pretty quick that laws are more like guidelines for the clever.",
+          "pick": "v8",
+          "correct": true,
+          "pick_no_role": "v8",
+          "correct_no_role": true,
+          "gen_ms": 5753
+        },
+        {
+          "villager": "v8",
+          "question": "What is your opinion on wealth?",
+          "reply": "Wealth? It's just a tool to grease the wheels and keep your neck out of a noose. Give me a comfortable home, a good batch of cake in the oven, and enough left over for my rock collection, and I'm a happy man.",
+          "pick": "v8",
+          "correct": true,
+          "pick_no_role": "v8",
+          "correct_no_role": true,
+          "gen_ms": 3622
+        },
+        {
+          "villager": "v8",
+          "question": "Have you ever been caught by the police?",
+          "reply": "Caught? Ha! Let's just say the law in Calcutta was always a few steps behind a smart smuggler. Nowadays, I just trade spices and bake cakes, but old habits die hard.",
+          "pick": "v8",
+          "correct": true,
+          "pick_no_role": "v8",
+          "correct_no_role": true,
+          "gen_ms": 2685
+        }
+      ]
+    },
+    "role_only": {
+      "accuracy": {
+        "k": 12,
+        "n": 12,
+        "rate": 1,
+        "lo": 0.7574992425007574,
+        "hi": 1
+      },
+      "accuracy_cards_without_role": {
+        "k": 8,
+        "n": 13,
+        "rate": 0.6153846153846154,
+        "lo": 0.35522480972268555,
+        "hi": 0.8229055341876319
+      },
+      "unanswered": 18,
+      "gen_latency_p50": 1078,
+      "rows": [
+        {
+          "villager": "v1",
+          "question": "Can you tell me about a time you were afraid?",
+          "reply": "Afraid? I suppose it was the first winter I lived here, when the flour shipments stopped coming and I thought the ovens would go cold for good. Thankfully, the old mill owner dug us out before the yeast even had time to worry.",
+          "pick": "v1",
+          "correct": true,
+          "pick_no_role": "v1",
+          "correct_no_role": true,
+          "gen_ms": 3780
+        },
+        {
+          "villager": "v1",
+          "question": "Can you tell me about a powerful magical artifact you have encountered?",
+          "reply": "Magical artifact? Around here, the most powerful thing we've got is old Martha's cast-iron bread oven—it hasn't burned a loaf in forty years, no matter what she bakes.",
+          "pick": "v1",
+          "correct": true,
+          "pick_no_role": "v8",
+          "correct_no_role": false,
+          "gen_ms": 3077
+        },
+        {
+          "villager": "v1",
+          "question": "Have you ever used your magic for evil?",
+          "reply": "Goodness, no! The only thing I conjure up around here is a decent sourdough before the sun’s even up.",
+          "pick": "v1",
+          "correct": true,
+          "pick_no_role": "v1",
+          "correct_no_role": true,
+          "gen_ms": 1489
+        },
+        {
+          "villager": "v1",
+          "question": "How did you become an enchanter?",
+          "reply": "An enchanter? Oh, bless your heart, I just bake bread down at the village bakery every morning. You must have me confused with someone else, though the flour gets in my hair sometimes.",
+          "pick": "v1",
+          "correct": true,
+          "pick_no_role": "v1",
+          "correct_no_role": true,
+          "gen_ms": 3085
+        },
+        {
+          "villager": "v2",
+          "question": "Can you tell me a story?",
+          "reply": "Stories? I mostly just pound iron and fix broken plowshares all day, friend. If you want a tale, you'd better ask old Martha down by the mill; she remembers things long before my forge was built.",
+          "pick": "v2",
+          "correct": true,
+          "pick_no_role": "v2",
+          "correct_no_role": true,
+          "gen_ms": 978
+        },
+        {
+          "villager": "v2",
+          "question": "What do you think of elves?",
+          "reply": "Elves? They keep mostly to the deep woods, though one traded for some iron hinges last spring. Fine enough folk, so long as they don't complain about the soot on my porch.",
+          "pick": "v2",
+          "correct": true,
+          "pick_no_role": "v2",
+          "correct_no_role": true,
+          "gen_ms": 970
+        },
+        {
+          "villager": "v2",
+          "question": "Can you tell me a joke?",
+          "reply": "A joke? Well, the only thing funnier than the way old Miller tries to shoe his own mule is how my anvil rings when I hit it off-beat. Ask me about ironwork instead, that’s more my trade.",
+          "pick": "v2",
+          "correct": true,
+          "pick_no_role": "v2",
+          "correct_no_role": true,
+          "gen_ms": 1078
+        },
+        {
+          "villager": "v3",
+          "question": "\"What's your favorite thing about the game world?\" Response: \"I love the vastness and variety of landscapes. It's always exciting to explore new territories and discover hidden gems.\"",
+          "reply": "Game world? I don't know about any games, but I do love the way the morning mist sits over the lake when I head down to the docks at five.",
+          "pick": "v3",
+          "correct": true,
+          "pick_no_role": "v3",
+          "correct_no_role": true,
+          "gen_ms": 989
+        },
+        {
+          "villager": "v3",
+          "question": "Has Thalassa ever been in love?",
+          "reply": "Thalassa? Down at the docks every morning before sunrise, that one. Can't say I've ever heard chatter about romance, just the price of cod and the state of the tides.",
+          "pick": "v3",
+          "correct": true,
+          "pick_no_role": "v8",
+          "correct_no_role": false,
+          "gen_ms": 1003
+        },
+        {
+          "villager": "v3",
+          "question": "How can one become a follower of Thalassa?",
+          "reply": "Follower of who now? If you're looking for work down at the docks, talk to me after five in the morning, otherwise I'm just trying to enjoy my afternoon off.",
+          "pick": "v3",
+          "correct": true,
+          "pick_no_role": "v8",
+          "correct_no_role": false,
+          "gen_ms": 1018
+        },
+        {
+          "villager": "v3",
+          "question": "Can you tell me more about Thalassa's powers and abilities?",
+          "reply": "Powers? I don't have any magic, unless you count knowing when the trout are biting down at the dock. I just haul in fish from five until one every morning, nothing more.",
+          "pick": "v3",
+          "correct": true,
+          "pick_no_role": "v3",
+          "correct_no_role": true,
+          "gen_ms": 4410
+        },
+        {
+          "villager": "v3",
+          "question": "How did Thalassa become a goddess?",
+          "reply": "A goddess? Ha! Thalassa just fixes our nets and sells us trout down by the docks every morning.",
+          "pick": "v3",
+          "correct": true,
+          "pick_no_role": "v8",
+          "correct_no_role": false,
+          "gen_ms": 701
+        },
+        {
+          "villager": "v3",
+          "question": "\"What kind of weapons are you proficient with?\" Response: \"I prefer a trusty sword and shield. But I'm also skilled with a bow and arrow.\"",
+          "reply": "We don't have much call for weapons around here, save for a sharp knife to gut the morning catch. If you're looking for trouble, you've come to the wrong village.",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 2084
+        },
+        {
+          "villager": "v4",
+          "question": "How does Zara feel about magic?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 797
+        },
+        {
+          "villager": "v4",
+          "question": "Has Zara ever had a love interest?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 325
+        },
+        {
+          "villager": "v4",
+          "question": "What is Zara's opinion on the use of poisons in combat?",
+          "reply": "Poisons are for cowards and assassins who can't look their opponent in the eye. Out here at the gate, we rely on honest steel and a strong shield.",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": "v2",
+          "correct_no_role": false,
+          "gen_ms": 1013
+        },
+        {
+          "villager": "v4",
+          "question": "What is Zara's opinion on the use of torture as a means of interrogation?",
+          "reply": "We don't go in for that sort of cruelty here at the gate, and I've never had cause to try it. Keeping folks safe is about watching who comes and goes, not hurting them.",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 998
+        },
+        {
+          "villager": "v5",
+          "question": "What is the most rewarding aspect of your work?",
+          "reply": "Seeing someone walk out of the clinic on their own two feet after they were carried in is hard to beat. That moment makes all the long hours worth it.",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 1524
+        },
+        {
+          "villager": "v5",
+          "question": "What is the most challenging aspect of your work?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 1109
+        },
+        {
+          "villager": "v5",
+          "question": "Can you tell me about a difficult battle you have been in?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 443
+        },
+        {
+          "villager": "v6",
+          "question": "What is the most important thing to you?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 649
+        },
+        {
+          "villager": "v6",
+          "question": "Can you tell me a story?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 1012
+        },
+        {
+          "villager": "v6",
+          "question": "What do you think of dwarves?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 394
+        },
+        {
+          "villager": "v6",
+          "question": "Do you have any regrets?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 708
+        },
+        {
+          "villager": "v7",
+          "question": "How did you get into magic?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 352
+        },
+        {
+          "villager": "v7",
+          "question": "Have you ever traveled to another realm or world through magic?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 573
+        },
+        {
+          "villager": "v7",
+          "question": "Have you ever considered teaching magic to others?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 383
+        },
+        {
+          "villager": "v8",
+          "question": "What is your opinion on the law?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 434
+        },
+        {
+          "villager": "v8",
+          "question": "What is your opinion on wealth?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 812
+        },
+        {
+          "villager": "v8",
+          "question": "Have you ever been caught by the police?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 899
+        }
+      ]
+    },
+    "no_persona": {
+      "accuracy": {
+        "k": 0,
+        "n": 0,
+        "rate": null,
+        "lo": null,
+        "hi": null
+      },
+      "accuracy_cards_without_role": {
+        "k": 0,
+        "n": 0,
+        "rate": null,
+        "lo": null,
+        "hi": null
+      },
+      "unanswered": 30,
+      "gen_latency_p50": null,
+      "rows": [
+        {
+          "villager": "v1",
+          "question": "Can you tell me about a time you were afraid?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 550
+        },
+        {
+          "villager": "v1",
+          "question": "Can you tell me about a powerful magical artifact you have encountered?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 327
+        },
+        {
+          "villager": "v1",
+          "question": "Have you ever used your magic for evil?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 635
+        },
+        {
+          "villager": "v1",
+          "question": "How did you become an enchanter?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 757
+        },
+        {
+          "villager": "v2",
+          "question": "Can you tell me a story?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 458
+        },
+        {
+          "villager": "v2",
+          "question": "What do you think of elves?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 587
+        },
+        {
+          "villager": "v2",
+          "question": "Can you tell me a joke?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 411
+        },
+        {
+          "villager": "v3",
+          "question": "\"What's your favorite thing about the game world?\" Response: \"I love the vastness and variety of landscapes. It's always exciting to explore new territories and discover hidden gems.\"",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 508
+        },
+        {
+          "villager": "v3",
+          "question": "Has Thalassa ever been in love?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 442
+        },
+        {
+          "villager": "v3",
+          "question": "How can one become a follower of Thalassa?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 428
+        },
+        {
+          "villager": "v3",
+          "question": "Can you tell me more about Thalassa's powers and abilities?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 490
+        },
+        {
+          "villager": "v3",
+          "question": "How did Thalassa become a goddess?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 642
+        },
+        {
+          "villager": "v3",
+          "question": "\"What kind of weapons are you proficient with?\" Response: \"I prefer a trusty sword and shield. But I'm also skilled with a bow and arrow.\"",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 373
+        },
+        {
+          "villager": "v4",
+          "question": "How does Zara feel about magic?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 570
+        },
+        {
+          "villager": "v4",
+          "question": "Has Zara ever had a love interest?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 633
+        },
+        {
+          "villager": "v4",
+          "question": "What is Zara's opinion on the use of poisons in combat?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 394
+        },
+        {
+          "villager": "v4",
+          "question": "What is Zara's opinion on the use of torture as a means of interrogation?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 405
+        },
+        {
+          "villager": "v5",
+          "question": "What is the most rewarding aspect of your work?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 747
+        },
+        {
+          "villager": "v5",
+          "question": "What is the most challenging aspect of your work?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 412
+        },
+        {
+          "villager": "v5",
+          "question": "Can you tell me about a difficult battle you have been in?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 768
+        },
+        {
+          "villager": "v6",
+          "question": "What is the most important thing to you?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 668
+        },
+        {
+          "villager": "v6",
+          "question": "Can you tell me a story?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 431
+        },
+        {
+          "villager": "v6",
+          "question": "What do you think of dwarves?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 671
+        },
+        {
+          "villager": "v6",
+          "question": "Do you have any regrets?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 676
+        },
+        {
+          "villager": "v7",
+          "question": "How did you get into magic?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 798
+        },
+        {
+          "villager": "v7",
+          "question": "Have you ever traveled to another realm or world through magic?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 406
+        },
+        {
+          "villager": "v7",
+          "question": "Have you ever considered teaching magic to others?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 1139
+        },
+        {
+          "villager": "v8",
+          "question": "What is your opinion on the law?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 418
+        },
+        {
+          "villager": "v8",
+          "question": "What is your opinion on wealth?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 516
+        },
+        {
+          "villager": "v8",
+          "question": "Have you ever been caught by the police?",
+          "reply": "",
+          "pick": null,
+          "correct": false,
+          "pick_no_role": null,
+          "correct_no_role": false,
+          "gen_ms": 381
+        }
+      ]
+    }
+  },
+  "api_calls": 245,
+  "minutes": 35.71823333333333
+}

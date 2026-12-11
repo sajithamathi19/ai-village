@@ -10,7 +10,21 @@ happened, gossip about it, and talk with you in character.
 *Mock mode shown (badge top right): the same game runs with no API key, and every decision is labelled with
 where it came from: `schedule`, `mock`, `scripted` fallback, or the Gemini model that answered.*
 
-<!-- RESULTS -->
+## Results (free Gemini key, measured by `eval/run_eval.ts`; full tables in [eval/REPORT.md](eval/REPORT.md))
+
+| What | Result |
+|---|---|
+| Villager tool calls valid on the first try / after one retry | **95%** / **100%** (40 recorded situations, `gemini-flash-lite-latest`) |
+| Decision latency p50 / p95 | 1.4 s / 3.3 s |
+| Remembers what you told them a game day later | **8/8** with memory retrieval vs **0/8** without |
+| Retrieval finds the fact (top 6) vs recency-only baseline | **8/8** vs 5/8 |
+| "Who said it?" on held-out questions, judge sees traits/facts but **not the job** | **87%** (26/30, chance 13%) |
+| Decisions that need the model at all (router) | 46%: about 10.5 calls per villager per game day |
+| Cost | **$0** (free key, no billing) |
+
+Gemini 4 Hydrogen returned 429 (free-tier quota) on all 12 comparison calls, so it isn't compared on quality.
+Small samples: the report gives 95% intervals for every rate.
+
 
 ## How a villager thinks
 
@@ -93,9 +107,10 @@ for step in fetch clean label_facts preprocess report; do .venv/bin/python pipel
 | Models | **Gemini** via REST: Flash-Lite for routine choices, Gemini 4 Hydrogen → Flash → Flash-Lite for conversation | Picked from a measured access check, not a guess; role chains survive quota and overload errors |
 | Server | Framework-free handlers | The same handlers run in the dev server, in tests (fake fetch) and in serverless functions |
 | Data | **Python**, pandas, Parquet | The standard tools for fetch / clean / audit; Parquet keeps types between steps |
-| Art | **Nano Banana** (Gemini image), offline | Generated once into `game/sprites`, never at runtime. Ready, but it needs a billed key (all image models return 429 on the free tier) |
+| Art | Shapes drawn in code; optional Nano Banana script | Free. `scripts/make_art.py` can make sprites with Nano Banana, but image models need billing (429 on the free tier), so it isn't used |
 | Tests | Vitest, pytest, Playwright-core | Unit tests for logic; a real-browser smoke test for the game |
 | Safety | Pre-commit secret scan, `.env` only, key only in a server-side header | The key never reaches the browser, a URL or a log |
+| Cost | **$0**: free Gemini key (no billing), free hosting tier | Nothing in the project can create a bill |
 
 ## Status
 
@@ -106,7 +121,7 @@ for step in fetch clean label_facts preprocess report; do .venv/bin/python pipel
 | M2 village + scripted villagers | done |
 | M3 Gemini agents (tools, validator, memory, router, mock mode) | done |
 | M4 player chat + gossip | done |
-| M5 Nano Banana sprites | pipeline ready; **needs a billed key** |
+| M5 Nano Banana sprites | skipped: needs billing; the game stays 100% free |
 | M6 eval + model comparison | done: `eval/REPORT.md` |
 | M7 deploy | not yet |
 
@@ -117,8 +132,8 @@ for step in fetch clean label_facts preprocess report; do .venv/bin/python pipel
 - The fact audit was done by the AI assistant during development; review by the project owner is still pending.
 - Villager backgrounds come from a fantasy NPC dataset, so a villager may mention a past life (magic, a far
   city). The prompt treats it as "before settling in this village".
-- The in-memory rate limit is per server process; a public deploy needs a shared store (e.g. Upstash Redis)
-  behind the same `Budget` interface.
+- Rate limits are in memory, per server instance. That's enough because the key is free-tier with no
+  billing: it can't be charged, and when its daily quota runs out villagers simply follow their schedules.
 
 ## Credits
 

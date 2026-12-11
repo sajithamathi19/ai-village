@@ -1,9 +1,22 @@
-// Renders eval/REPORT.md from the newest full results file. Numbers are never typed by hand.
-//   npx tsx eval/report.ts [eval/results/<file>.json]
+// Renders eval/REPORT.md from results files. Numbers are never typed by hand.
+//   npx tsx eval/report.ts                       # newest full run, plus any newer single-section reruns
+//   npx tsx eval/report.ts a.json b.json         # later files replace the sections they contain
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 
-const file = process.argv[2] ?? `eval/results/${readdirSync("eval/results").filter((f) => f.endsWith("-full.json")).sort().at(-1)}`;
-const r = JSON.parse(readFileSync(file, "utf8"));
+const SECTIONS = ["router", "memory_retrieval", "gossip", "decisions", "models", "persona", "memory_live"];
+const all = readdirSync("eval/results").filter((f) => f.endsWith(".json") && !f.includes("check-")).sort();
+const fullName = all.filter((f) => f.endsWith("-full.json")).at(-1)!;
+const files = process.argv.length > 2 ? process.argv.slice(2)
+  : [fullName, ...all.filter((f) => f > fullName && !f.endsWith("-full.json"))].map((f) => `eval/results/${f}`);
+const r: Record<string, any> = { api_calls: 0, minutes: 0 };
+const from: Record<string, string> = {};
+for (const f of files) {
+  const x = JSON.parse(readFileSync(f, "utf8"));
+  r.run_at ??= x.run_at; r.base_model ??= x.base_model;
+  r.api_calls += x.api_calls; r.minutes += x.minutes;
+  for (const k of SECTIONS) if (x[k]) { r[k] = x[k]; from[k] = f; }
+}
+const file = files.join(", ");
 
 type W = { k: number; n: number; rate: number | null; lo: number | null; hi: number | null };
 const P = (w: W) => (w.n ? `**${Math.round(100 * w.rate!)}%** (${w.k}/${w.n}; 95% CI ${Math.round(100 * w.lo!)}–${Math.round(100 * w.hi!)}%)` : "n/a (no answers)");
@@ -69,6 +82,19 @@ if (r.persona) {
   w(`| Role only (name + job, no dataset persona) | ${P(p.role_only.accuracy)} |`);
   w(`| No persona (generic villager) | ${P(p.no_persona.accuracy)} |`);
   w();
+  if (p.full_persona.accuracy_cards_without_role) {
+    w("**Harder variant: the judge's cards leave out the job**, so only traits, moods, facts and past can identify the villager:");
+    w();
+    w("| Villager prompt | Judge picked the right villager (cards without job) |");
+    w("|---|---|");
+    for (const [k, label] of [["full_persona", "Full persona"], ["role_only", "Role only"], ["no_persona", "No persona"]])
+      w(`| ${label} | ${P(p[k].accuracy_cards_without_role)} |`);
+    w();
+  }
+  const short = Object.entries(p).filter(([, v]: any) => v?.unanswered > 0).map(([k, v]: any) => `${k} (${v.unanswered}/${p.split.test})`);
+  if (short.length) w(`> **Incomplete:** the free key's daily quota ran out mid-run, so these conditions have unanswered questions: ${short.join(", ")}. Treat their rows as partial until a rerun.\n`);
+  w(`Source: \`${from.persona}\`. Names are hidden in both the question and the reply before judging.`);
+  w();
   w(`Caveat: the judge is the same model family as the generator, so it may favour its own phrasing; the no-persona row checks that the judge isn't guessing from leaks.`);
   w();
 }
@@ -112,7 +138,7 @@ if (r.router || r.gossip) {
 w("## Not measured yet");
 w();
 w("- **Believability** (blind pairwise AI vs scripted day logs) needs human raters.");
-w("- **Gemini 4 models at scale**: on the free key they mostly return 429/503, so section 2 has few answered calls for them.");
+if (r.models?.length) w(`- **Gemini 4 models**: in this run ${r.models.map((m: any) => `\`${m.model}\` answered ${m.answered.k}/${m.answered.n}`).join(", ")} on the free key (429/503), so they are not compared on quality.`);
 w("- **Art**: Nano Banana image models return 429 on the free tier; `scripts/make_art.py` is ready for a billed key.");
 w();
 writeFileSync("eval/REPORT.md", out.join("\n"));

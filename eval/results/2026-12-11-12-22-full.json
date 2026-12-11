@@ -1,0 +1,1843 @@
+{
+  "run_at": "2026-12-11T12:22:20.966Z",
+  "base_model": "gemini-flash-lite-latest",
+  "router": {
+    "decisions": 183,
+    "needed_model": 84,
+    "share": 0.45901639344262296,
+    "model_calls_per_villager_per_day": 10.5,
+    "all_valid": true
+  },
+  "memory_retrieval": {
+    "k": 6,
+    "cases": 8,
+    "author": "the AI assistant during development (not dataset-derived); review by the project owner is still pending",
+    "scored": {
+      "k": 8,
+      "n": 8,
+      "rate": 1,
+      "lo": 0.6755843804891231,
+      "hi": 1
+    },
+    "recency_only": {
+      "k": 5,
+      "n": 8,
+      "rate": 0.625,
+      "lo": 0.30573785458380187,
+      "hi": 0.863158240538479
+    },
+    "mean_memories": 5.75,
+    "rows": [
+      {
+        "villager": "v1",
+        "memories_after_a_day": 6,
+        "scored": true,
+        "recency_only": true
+      },
+      {
+        "villager": "v2",
+        "memories_after_a_day": 5,
+        "scored": true,
+        "recency_only": true
+      },
+      {
+        "villager": "v3",
+        "memories_after_a_day": 8,
+        "scored": true,
+        "recency_only": false
+      },
+      {
+        "villager": "v4",
+        "memories_after_a_day": 1,
+        "scored": true,
+        "recency_only": true
+      },
+      {
+        "villager": "v5",
+        "memories_after_a_day": 5,
+        "scored": true,
+        "recency_only": true
+      },
+      {
+        "villager": "v6",
+        "memories_after_a_day": 6,
+        "scored": true,
+        "recency_only": true
+      },
+      {
+        "villager": "v7",
+        "memories_after_a_day": 8,
+        "scored": true,
+        "recency_only": false
+      },
+      {
+        "villager": "v8",
+        "memories_after_a_day": 7,
+        "scored": true,
+        "recency_only": false
+      }
+    ]
+  },
+  "gossip": {
+    "villagers": 8,
+    "knew_after_day_1": 6,
+    "knew_after_day_2": 7
+  },
+  "decisions": {
+    "model": "gemini-flash-lite-latest",
+    "scenarios": 40,
+    "answered": {
+      "k": 40,
+      "n": 40,
+      "rate": 1,
+      "lo": 0.9123754607496077,
+      "hi": 1
+    },
+    "valid_first_try": {
+      "k": 38,
+      "n": 40,
+      "rate": 0.95,
+      "lo": 0.834958291820748,
+      "hi": 0.9861796228538989
+    },
+    "valid_after_retry": {
+      "k": 40,
+      "n": 40,
+      "rate": 1,
+      "lo": 0.9123754607496077,
+      "hi": 1
+    },
+    "actions": {
+      "do_activity": 5,
+      "talk_to": 19,
+      "move_to": 16
+    },
+    "talked_when_someone_nearby": {
+      "k": 2,
+      "n": 2,
+      "rate": 1,
+      "lo": 0.34237195288961925,
+      "hi": 1
+    },
+    "latency_ms": {
+      "p50": 1435,
+      "p95": 3337
+    },
+    "tokens_per_decision": 1458.85,
+    "rows": [
+      {
+        "why": "free time",
+        "hour": 6,
+        "action": "do_activity",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 3337,
+        "tokens": 1402
+      },
+      {
+        "why": "free time",
+        "hour": 6,
+        "action": "talk_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 1390,
+        "tokens": 1315
+      },
+      {
+        "why": "free time",
+        "hour": 7,
+        "action": "do_activity",
+        "answered": true,
+        "validFirstTry": false,
+        "fallback": false,
+        "attempts": 2,
+        "ms": 3020,
+        "tokens": 2632
+      },
+      {
+        "why": "free time",
+        "hour": 14,
+        "action": "move_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 1210,
+        "tokens": 1220
+      },
+      {
+        "why": "free time",
+        "hour": 14,
+        "action": "move_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 1634,
+        "tokens": 1223
+      },
+      {
+        "why": "someone nearby",
+        "hour": 15,
+        "action": "talk_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 1426,
+        "tokens": 1318
+      },
+      {
+        "why": "free time",
+        "hour": 15,
+        "action": "talk_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 3156,
+        "tokens": 1172
+      },
+      {
+        "why": "free time",
+        "hour": 16,
+        "action": "talk_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 892,
+        "tokens": 1269
+      },
+      {
+        "why": "free time",
+        "hour": 16,
+        "action": "talk_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 895,
+        "tokens": 1268
+      },
+      {
+        "why": "free time",
+        "hour": 17,
+        "action": "move_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 1026,
+        "tokens": 1164
+      },
+      {
+        "why": "free time",
+        "hour": 17,
+        "action": "talk_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 806,
+        "tokens": 1282
+      },
+      {
+        "why": "free time",
+        "hour": 18,
+        "action": "move_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 913,
+        "tokens": 1366
+      },
+      {
+        "why": "free time",
+        "hour": 18,
+        "action": "talk_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 933,
+        "tokens": 1319
+      },
+      {
+        "why": "free time",
+        "hour": 19,
+        "action": "talk_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 1027,
+        "tokens": 1485
+      },
+      {
+        "why": "free time",
+        "hour": 19,
+        "action": "move_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 1189,
+        "tokens": 1229
+      },
+      {
+        "why": "free time",
+        "hour": 20,
+        "action": "talk_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 1239,
+        "tokens": 1379
+      },
+      {
+        "why": "free time",
+        "hour": 20,
+        "action": "move_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 982,
+        "tokens": 1235
+      },
+      {
+        "why": "free time",
+        "hour": 20,
+        "action": "move_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 2544,
+        "tokens": 1407
+      },
+      {
+        "why": "free time",
+        "hour": 21,
+        "action": "move_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 1435,
+        "tokens": 1593
+      },
+      {
+        "why": "free time",
+        "hour": 21,
+        "action": "move_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 1199,
+        "tokens": 1497
+      },
+      {
+        "why": "free time",
+        "hour": 6,
+        "action": "do_activity",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 1570,
+        "tokens": 1465
+      },
+      {
+        "why": "free time",
+        "hour": 7,
+        "action": "do_activity",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 1345,
+        "tokens": 1593
+      },
+      {
+        "why": "free time",
+        "hour": 8,
+        "action": "talk_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 1579,
+        "tokens": 1503
+      },
+      {
+        "why": "free time",
+        "hour": 14,
+        "action": "move_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 1247,
+        "tokens": 1281
+      },
+      {
+        "why": "free time",
+        "hour": 15,
+        "action": "do_activity",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 1384,
+        "tokens": 1339
+      },
+      {
+        "why": "free time",
+        "hour": 15,
+        "action": "talk_to",
+        "answered": true,
+        "validFirstTry": false,
+        "fallback": false,
+        "attempts": 2,
+        "ms": 3169,
+        "tokens": 2899
+      },
+      {
+        "why": "free time",
+        "hour": 16,
+        "action": "talk_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 2031,
+        "tokens": 1670
+      },
+      {
+        "why": "free time",
+        "hour": 16,
+        "action": "talk_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 3501,
+        "tokens": 1289
+      },
+      {
+        "why": "someone nearby",
+        "hour": 17,
+        "action": "talk_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 1493,
+        "tokens": 1558
+      },
+      {
+        "why": "free time",
+        "hour": 17,
+        "action": "talk_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 1230,
+        "tokens": 1374
+      },
+      {
+        "why": "free time",
+        "hour": 18,
+        "action": "move_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 1556,
+        "tokens": 1437
+      },
+      {
+        "why": "free time",
+        "hour": 18,
+        "action": "talk_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 1440,
+        "tokens": 1377
+      },
+      {
+        "why": "free time",
+        "hour": 19,
+        "action": "talk_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 2536,
+        "tokens": 1379
+      },
+      {
+        "why": "free time",
+        "hour": 19,
+        "action": "move_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 2029,
+        "tokens": 1516
+      },
+      {
+        "why": "free time",
+        "hour": 19,
+        "action": "talk_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 2651,
+        "tokens": 1528
+      },
+      {
+        "why": "free time",
+        "hour": 20,
+        "action": "move_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 1532,
+        "tokens": 1520
+      },
+      {
+        "why": "free time",
+        "hour": 20,
+        "action": "move_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 1287,
+        "tokens": 1382
+      },
+      {
+        "why": "free time",
+        "hour": 20,
+        "action": "talk_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 1638,
+        "tokens": 1641
+      },
+      {
+        "why": "free time",
+        "hour": 21,
+        "action": "move_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 837,
+        "tokens": 1449
+      },
+      {
+        "why": "free time",
+        "hour": 21,
+        "action": "move_to",
+        "answered": true,
+        "validFirstTry": true,
+        "fallback": false,
+        "attempts": 1,
+        "ms": 1737,
+        "tokens": 1379
+      }
+    ]
+  },
+  "models": [
+    {
+      "model": "gemini-4-hydrogen",
+      "scenarios": 12,
+      "answered": {
+        "k": 0,
+        "n": 12,
+        "rate": 0,
+        "lo": 0,
+        "hi": 0.2425007574992425
+      },
+      "valid_first_try": {
+        "k": 0,
+        "n": 0,
+        "rate": null,
+        "lo": null,
+        "hi": null
+      },
+      "valid_after_retry": {
+        "k": 0,
+        "n": 0,
+        "rate": null,
+        "lo": null,
+        "hi": null
+      },
+      "actions": {},
+      "talked_when_someone_nearby": {
+        "k": 0,
+        "n": 0,
+        "rate": null,
+        "lo": null,
+        "hi": null
+      },
+      "latency_ms": {
+        "p50": null,
+        "p95": null
+      },
+      "tokens_per_decision": null,
+      "rows": [
+        {
+          "why": "free time",
+          "hour": 6,
+          "action": "do_activity",
+          "answered": false,
+          "validFirstTry": false,
+          "fallback": true,
+          "attempts": 2,
+          "error": "scripted: model unavailable: gemini-4-hydrogen: HTTP 429",
+          "ms": 288,
+          "tokens": 0
+        },
+        {
+          "why": "free time",
+          "hour": 6,
+          "action": "do_activity",
+          "answered": false,
+          "validFirstTry": false,
+          "fallback": true,
+          "attempts": 2,
+          "error": "scripted: model unavailable: gemini-4-hydrogen: HTTP 429",
+          "ms": 494,
+          "tokens": 0
+        },
+        {
+          "why": "free time",
+          "hour": 7,
+          "action": "do_activity",
+          "answered": false,
+          "validFirstTry": false,
+          "fallback": true,
+          "attempts": 2,
+          "error": "scripted: model unavailable: gemini-4-hydrogen: HTTP 429",
+          "ms": 879,
+          "tokens": 0
+        },
+        {
+          "why": "free time",
+          "hour": 14,
+          "action": "move_to",
+          "answered": false,
+          "validFirstTry": false,
+          "fallback": true,
+          "attempts": 2,
+          "error": "scripted: model unavailable: gemini-4-hydrogen: HTTP 429",
+          "ms": 336,
+          "tokens": 0
+        },
+        {
+          "why": "free time",
+          "hour": 14,
+          "action": "move_to",
+          "answered": false,
+          "validFirstTry": false,
+          "fallback": true,
+          "attempts": 2,
+          "error": "scripted: model unavailable: gemini-4-hydrogen: HTTP 429",
+          "ms": 582,
+          "tokens": 0
+        },
+        {
+          "why": "someone nearby",
+          "hour": 15,
+          "action": "do_activity",
+          "answered": false,
+          "validFirstTry": false,
+          "fallback": true,
+          "attempts": 2,
+          "error": "scripted: model unavailable: gemini-4-hydrogen: HTTP 429",
+          "ms": 369,
+          "tokens": 0
+        },
+        {
+          "why": "free time",
+          "hour": 15,
+          "action": "do_activity",
+          "answered": false,
+          "validFirstTry": false,
+          "fallback": true,
+          "attempts": 2,
+          "error": "scripted: model unavailable: gemini-4-hydrogen: HTTP 429",
+          "ms": 561,
+          "tokens": 0
+        },
+        {
+          "why": "free time",
+          "hour": 16,
+          "action": "move_to",
+          "answered": false,
+          "validFirstTry": false,
+          "fallback": true,
+          "attempts": 2,
+          "error": "scripted: model unavailable: gemini-4-hydrogen: HTTP 429",
+          "ms": 339,
+          "tokens": 0
+        },
+        {
+          "why": "free time",
+          "hour": 16,
+          "action": "move_to",
+          "answered": false,
+          "validFirstTry": false,
+          "fallback": true,
+          "attempts": 2,
+          "error": "scripted: model unavailable: gemini-4-hydrogen: HTTP 429",
+          "ms": 449,
+          "tokens": 0
+        },
+        {
+          "why": "free time",
+          "hour": 17,
+          "action": "move_to",
+          "answered": false,
+          "validFirstTry": false,
+          "fallback": true,
+          "attempts": 2,
+          "error": "scripted: model unavailable: gemini-4-hydrogen: HTTP 429",
+          "ms": 396,
+          "tokens": 0
+        },
+        {
+          "why": "free time",
+          "hour": 17,
+          "action": "do_activity",
+          "answered": false,
+          "validFirstTry": false,
+          "fallback": true,
+          "attempts": 2,
+          "error": "scripted: model unavailable: gemini-4-hydrogen: HTTP 429",
+          "ms": 334,
+          "tokens": 0
+        },
+        {
+          "why": "free time",
+          "hour": 18,
+          "action": "do_activity",
+          "answered": false,
+          "validFirstTry": false,
+          "fallback": true,
+          "attempts": 2,
+          "error": "scripted: model unavailable: gemini-4-hydrogen: HTTP 429",
+          "ms": 400,
+          "tokens": 0
+        }
+      ]
+    },
+    {
+      "model": "gemini-flash-latest",
+      "scenarios": 12,
+      "answered": {
+        "k": 0,
+        "n": 12,
+        "rate": 0,
+        "lo": 0,
+        "hi": 0.2425007574992425
+      },
+      "valid_first_try": {
+        "k": 0,
+        "n": 0,
+        "rate": null,
+        "lo": null,
+        "hi": null
+      },
+      "valid_after_retry": {
+        "k": 0,
+        "n": 0,
+        "rate": null,
+        "lo": null,
+        "hi": null
+      },
+      "actions": {},
+      "talked_when_someone_nearby": {
+        "k": 0,
+        "n": 0,
+        "rate": null,
+        "lo": null,
+        "hi": null
+      },
+      "latency_ms": {
+        "p50": null,
+        "p95": null
+      },
+      "tokens_per_decision": null,
+      "rows": [
+        {
+          "why": "free time",
+          "hour": 6,
+          "action": "do_activity",
+          "answered": false,
+          "validFirstTry": false,
+          "fallback": true,
+          "attempts": 2,
+          "error": "scripted: model unavailable: gemini-flash-latest: TimeoutError",
+          "ms": 0,
+          "tokens": 0
+        },
+        {
+          "why": "free time",
+          "hour": 6,
+          "action": "do_activity",
+          "answered": false,
+          "validFirstTry": false,
+          "fallback": true,
+          "attempts": 2,
+          "error": "scripted: model unavailable: gemini-flash-latest: HTTP 429",
+          "ms": 362,
+          "tokens": 0
+        },
+        {
+          "why": "free time",
+          "hour": 7,
+          "action": "do_activity",
+          "answered": false,
+          "validFirstTry": false,
+          "fallback": true,
+          "attempts": 2,
+          "error": "scripted: model unavailable: gemini-flash-latest: TimeoutError",
+          "ms": 0,
+          "tokens": 0
+        },
+        {
+          "why": "free time",
+          "hour": 14,
+          "action": "move_to",
+          "answered": false,
+          "validFirstTry": false,
+          "fallback": true,
+          "attempts": 2,
+          "error": "scripted: model unavailable: gemini-flash-latest: HTTP 429",
+          "ms": 1034,
+          "tokens": 0
+        },
+        {
+          "why": "free time",
+          "hour": 14,
+          "action": "move_to",
+          "answered": false,
+          "validFirstTry": false,
+          "fallback": true,
+          "attempts": 2,
+          "error": "scripted: model unavailable: gemini-flash-latest: HTTP 429",
+          "ms": 386,
+          "tokens": 0
+        },
+        {
+          "why": "someone nearby",
+          "hour": 15,
+          "action": "do_activity",
+          "answered": false,
+          "validFirstTry": false,
+          "fallback": true,
+          "attempts": 2,
+          "error": "scripted: model unavailable: gemini-flash-latest: HTTP 503",
+          "ms": 2130,
+          "tokens": 0
+        },
+        {
+          "why": "free time",
+          "hour": 15,
+          "action": "do_activity",
+          "answered": false,
+          "validFirstTry": false,
+          "fallback": true,
+          "attempts": 2,
+          "error": "scripted: model unavailable: gemini-flash-latest: HTTP 429",
+          "ms": 339,
+          "tokens": 0
+        },
+        {
+          "why": "free time",
+          "hour": 16,
+          "action": "move_to",
+          "answered": false,
+          "validFirstTry": false,
+          "fallback": true,
+          "attempts": 2,
+          "error": "scripted: model unavailable: gemini-flash-latest: HTTP 429",
+          "ms": 343,
+          "tokens": 0
+        },
+        {
+          "why": "free time",
+          "hour": 16,
+          "action": "move_to",
+          "answered": false,
+          "validFirstTry": false,
+          "fallback": true,
+          "attempts": 2,
+          "error": "scripted: model unavailable: gemini-flash-latest: HTTP 429",
+          "ms": 373,
+          "tokens": 0
+        },
+        {
+          "why": "free time",
+          "hour": 17,
+          "action": "move_to",
+          "answered": false,
+          "validFirstTry": false,
+          "fallback": true,
+          "attempts": 2,
+          "error": "scripted: model unavailable: gemini-flash-latest: HTTP 429",
+          "ms": 353,
+          "tokens": 0
+        },
+        {
+          "why": "free time",
+          "hour": 17,
+          "action": "do_activity",
+          "answered": false,
+          "validFirstTry": false,
+          "fallback": true,
+          "attempts": 2,
+          "error": "scripted: model unavailable: gemini-flash-latest: HTTP 429",
+          "ms": 603,
+          "tokens": 0
+        },
+        {
+          "why": "free time",
+          "hour": 18,
+          "action": "do_activity",
+          "answered": false,
+          "validFirstTry": false,
+          "fallback": true,
+          "attempts": 2,
+          "error": "scripted: model unavailable: gemini-flash-latest: HTTP 429",
+          "ms": 402,
+          "tokens": 0
+        }
+      ]
+    }
+  ],
+  "persona": {
+    "split": {
+      "total": 55,
+      "test": 30,
+      "dev": 25
+    },
+    "generator": "gemini-flash-lite-latest",
+    "judge": "gemini-flash-lite-latest",
+    "chance": 0.125,
+    "full_persona": {
+      "accuracy": {
+        "k": 28,
+        "n": 30,
+        "rate": 0.9333333333333333,
+        "lo": 0.7867618227892791,
+        "hi": 0.9815233646723066
+      },
+      "unanswered": 0,
+      "gen_latency_p50": 2002,
+      "rows": [
+        {
+          "villager": "v1",
+          "question": "Can you tell me about a time you were afraid?",
+          "reply": "I was truly afraid the day a powerful ward I wove around a sleeping village began to fracture under an ancient curse. Holding that magic together before it collapsed is a weight I never wish to feel again.",
+          "pick": "v1",
+          "correct": true,
+          "gen_ms": 2409
+        },
+        {
+          "villager": "v1",
+          "question": "Can you tell me about a powerful magical artifact you have encountered?",
+          "reply": "I once encountered the Amulet of Tides, which could control the oceans, but I found that heavy magic rarely brings true peace. I prefer the steady warmth of my ovens now.",
+          "pick": "v1",
+          "correct": true,
+          "gen_ms": 4880
+        },
+        {
+          "villager": "v1",
+          "question": "Have you ever used your magic for evil?",
+          "reply": "I have never intentionally used my magic for evil, though power is always a heavy thing to carry. My spells were meant to protect and charm, not to harm.",
+          "pick": "v1",
+          "correct": true,
+          "gen_ms": 1920
+        },
+        {
+          "villager": "v1",
+          "question": "How did you become an enchanter?",
+          "reply": "Years of dedicated study and a lineage steeped in enchantment shaped my path, long before I ever started baking bread here. The delicate balance of magical forces requires a steady hand, doesn't it?",
+          "pick": "v1",
+          "correct": true,
+          "gen_ms": 3414
+        },
+        {
+          "villager": "v2",
+          "question": "Can you tell me a story?",
+          "reply": "Hmph. A story? If you want entertainment, go find a bard. Stories of dwarven craft and elven folly are best told over a tankard of ale, not while I've got iron cooling in the coals.",
+          "pick": "v2",
+          "correct": true,
+          "gen_ms": 938
+        },
+        {
+          "villager": "v2",
+          "question": "What do you think of elves?",
+          "reply": "Hmph. Elves? Pointy-eared troublemakers who couldn't swing a proper hammer if their lives depended on it. Give me sturdy iron over elven fluff any day of the week.",
+          "pick": "v2",
+          "correct": true,
+          "gen_ms": 931
+        },
+        {
+          "villager": "v2",
+          "question": "Can you tell me a joke?",
+          "reply": "Hmph. A joke? You think my forge is a tavern for jests? Go bother the bards; I've got steel to hammer.",
+          "pick": "v2",
+          "correct": true,
+          "gen_ms": 642
+        },
+        {
+          "villager": "v3",
+          "question": "\"What's your favorite thing about the game world?\" Response: \"I love the vastness and variety of landscapes. It's always exciting to explore new territories and discover hidden gems.\"",
+          "reply": "I care little for games or grand worlds, so long as there is water nearby to watch the sunset over. The quiet ripples of our river bring me more peace than any distant horizon ever could.",
+          "pick": "v3",
+          "correct": true,
+          "gen_ms": 2863
+        },
+        {
+          "villager": "v3",
+          "question": "Has Thalassa ever been in love?",
+          "reply": "Ah, love... I suppose I have known deep devotion, once, though it often ended in the crushing tide of betrayal. The sea gives much, but it demands an equally heavy price from the heart.",
+          "pick": "v3",
+          "correct": true,
+          "gen_ms": 1737
+        },
+        {
+          "villager": "v3",
+          "question": "How can one become a follower of Thalassa?",
+          "reply": "You needn't perform any rituals or offer grand prayers; just respect the water, tend the nets with care, and do not take more from the tide than you need. A quiet heart that listens to the waves is all the devotion I ask for.",
+          "pick": "v3",
+          "correct": true,
+          "gen_ms": 1077
+        },
+        {
+          "villager": "v3",
+          "question": "Can you tell me more about Thalassa's powers and abilities?",
+          "reply": "I just pull the nets in before the afternoon tide comes in, nothing magical about that. If you're looking for old legends about sea goddesses, though, the elders by the dock might humor you.",
+          "pick": "v3",
+          "correct": true,
+          "gen_ms": 4630
+        },
+        {
+          "villager": "v3",
+          "question": "How did Thalassa become a goddess?",
+          "reply": "I have always been part of the tides, long before these shores had names or villagers to walk them. Some things simply are, as eternal and unyielding as the deep ocean.",
+          "pick": "v3",
+          "correct": true,
+          "gen_ms": 4034
+        },
+        {
+          "villager": "v3",
+          "question": "\"What kind of weapons are you proficient with?\" Response: \"I prefer a trusty sword and shield. But I'm also skilled with a bow and arrow.\"",
+          "reply": "We don't have much call for weapons around these peaceful docks, save for a sharp knife to gut the morning catch. If you're looking for swordplay, you've certainly wandered down the wrong path.",
+          "pick": "v3",
+          "correct": true,
+          "gen_ms": 3079
+        },
+        {
+          "villager": "v4",
+          "question": "How does Zara feel about magic?",
+          "reply": "Magic's a volatile tool, best kept at a distance if you ask me. Give me a reliable sword and a good pair of boots over spells any day.",
+          "pick": "v4",
+          "correct": true,
+          "gen_ms": 903
+        },
+        {
+          "villager": "v4",
+          "question": "Has Zara ever had a love interest?",
+          "reply": "Love and war rarely coexist, friend, and my path has been bound to a sword rather than a hearth. There was someone, once, long ago, but the road of a warrior leaves little room for such things.",
+          "pick": "v4",
+          "correct": true,
+          "gen_ms": 1209
+        },
+        {
+          "villager": "v4",
+          "question": "What is Zara's opinion on the use of poisons in combat?",
+          "reply": "Poison is a coward's weapon, plain and simple. Give me a good steel blade and an honest fight any day.",
+          "pick": "v2",
+          "correct": false,
+          "gen_ms": 2002
+        },
+        {
+          "villager": "v4",
+          "question": "What is Zara's opinion on the use of torture as a means of interrogation?",
+          "reply": "A grim tool for desperate times, perhaps, but it leaves a stain on the soul that never quite washes off. I've seen enough suffering on the battlefield to know it usually just makes men lie to stop the pain. Give me a sharp wit and a keen eye over a rack any day.",
+          "pick": "v4",
+          "correct": true,
+          "gen_ms": 8099
+        },
+        {
+          "villager": "v5",
+          "question": "What is the most rewarding aspect of your work?",
+          "reply": "The greatest reward is seeing the heavy burden of illness lift from a villager's shoulders. To restore their strength and bring a moment of peace is a true blessing.",
+          "pick": "v5",
+          "correct": true,
+          "gen_ms": 2191
+        },
+        {
+          "villager": "v5",
+          "question": "What is the most challenging aspect of your work?",
+          "reply": "Mending the body is simple enough, but soothing the deep, unseen despair in a person's spirit tests my faith every single day. Yet, I trust in the divine to guide my hands through the darkness.",
+          "pick": "v5",
+          "correct": true,
+          "gen_ms": 770
+        },
+        {
+          "villager": "v5",
+          "question": "Can you tell me about a difficult battle you have been in?",
+          "reply": "I once stood against a horde of shadowy horrors that threatened to consume a refugee camp, and though my armor was battered, my faith never wavered. We held the line until dawn chased the darkness away.",
+          "pick": "v5",
+          "correct": true,
+          "gen_ms": 1032
+        },
+        {
+          "villager": "v6",
+          "question": "What is the most important thing to you?",
+          "reply": "The preservation of the natural world and the ancient forests is the most important thing to me. Civilization's encroachment and destruction of the wilderness remains my greatest fear.",
+          "pick": "v6",
+          "correct": true,
+          "gen_ms": 685
+        },
+        {
+          "villager": "v6",
+          "question": "Can you tell me a story?",
+          "reply": "A story? Well, I once tracked a stray stag all the way to the whispering falls, only to find it resting peacefully with a family of wolves. The wild always finds a way to surprise those who take the time to listen.",
+          "pick": "v6",
+          "correct": true,
+          "gen_ms": 1934
+        },
+        {
+          "villager": "v6",
+          "question": "What do you think of dwarves?",
+          "reply": "Sturdy miners and craftsmen, though they sometimes dig too deep into the earth for my liking. They have a strong respect for stone and metal, but they lack a true ear for the whispering trees.",
+          "pick": "v6",
+          "correct": true,
+          "gen_ms": 4315
+        },
+        {
+          "villager": "v6",
+          "question": "Do you have any regrets?",
+          "reply": "Regrets? Only the ancient trees I've seen fall to the axes of civilization, nothing from my own quiet days here.",
+          "pick": "v6",
+          "correct": true,
+          "gen_ms": 978
+        },
+        {
+          "villager": "v7",
+          "question": "How did you get into magic?",
+          "reply": "It runs deep in my bloodline, as I was born into a long lineage of magic-users and started studying ancient texts almost before I could walk. Though I've traded those grand, perilous battles of my past for teaching the children here, the art never truly leaves you.",
+          "pick": "v7",
+          "correct": true,
+          "gen_ms": 5379
+        },
+        {
+          "villager": "v7",
+          "question": "Have you ever traveled to another realm or world through magic?",
+          "reply": "Yes, I have explored many different realms and dimensions during my studies. It broadens the mind far beyond what you see in this quiet village.",
+          "pick": "v1",
+          "correct": false,
+          "gen_ms": 1231
+        },
+        {
+          "villager": "v7",
+          "question": "Have you ever considered teaching magic to others?",
+          "reply": "I spend my days teaching the children down at the schoolhouse, though teaching magic is a bit too heavy for their little ABCs. I do share a bit of wisdom now and then with those who show a genuine curiosity, though.",
+          "pick": "v7",
+          "correct": true,
+          "gen_ms": 5914
+        },
+        {
+          "villager": "v8",
+          "question": "What is your opinion on the law?",
+          "reply": "Laws are mostly just lines drawn in the dirt by folks who ain't half as clever as the ones stepping over 'em. I find 'em more like guidelines, really—good to know so you don't trip, but rarely worth losing sleep over.",
+          "pick": "v8",
+          "correct": true,
+          "gen_ms": 5669
+        },
+        {
+          "villager": "v8",
+          "question": "What is your opinion on wealth?",
+          "reply": "Wealth's just a tool, friend, nothing more. Easy come, easy go, as long as you've got your wits about you to keep hold of it.",
+          "pick": "v8",
+          "correct": true,
+          "gen_ms": 651
+        },
+        {
+          "villager": "v8",
+          "question": "Have you ever been caught by the police?",
+          "reply": "Caught? Please, friend, a good smuggler always leaves himself a back door. I’ve slipped through tighter spots than a Calcutta jail cell on a moonless night.",
+          "pick": "v8",
+          "correct": true,
+          "gen_ms": 4323
+        }
+      ]
+    },
+    "role_only": {
+      "accuracy": {
+        "k": 28,
+        "n": 30,
+        "rate": 0.9333333333333333,
+        "lo": 0.7867618227892791,
+        "hi": 0.9815233646723066
+      },
+      "unanswered": 0,
+      "gen_latency_p50": 5013,
+      "rows": [
+        {
+          "villager": "v1",
+          "question": "Can you tell me about a time you were afraid?",
+          "reply": "I suppose it was the winter the mill froze over, right when my flour stocks were running dangerously low. Walking across that cracking ice in the dark just to check on the grain still makes my stomach turn.",
+          "pick": "v1",
+          "correct": true,
+          "gen_ms": 5335
+        },
+        {
+          "villager": "v1",
+          "question": "Can you tell me about a powerful magical artifact you have encountered?",
+          "reply": "Magic? Around here, the only powerful artifact I know is my grandmother's cast-iron kneading trough, and it only works miracles on sourdough. If you're looking for spells, you'll have better luck down at the apothecary, though I suspect they just use dried sage and stubbornness.",
+          "pick": "v1",
+          "correct": true,
+          "gen_ms": 1136
+        },
+        {
+          "villager": "v1",
+          "question": "Have you ever used your magic for evil?",
+          "reply": "Goodness, no! The only thing I conjure up before dawn is sourdough, and I'd hardly call flour and yeast wicked.",
+          "pick": "v1",
+          "correct": true,
+          "gen_ms": 1412
+        },
+        {
+          "villager": "v1",
+          "question": "How did you become an enchanter?",
+          "reply": "An enchanter? Oh, you must have me confused with someone else, dear; I just bake the morning bread down at the oven. My flour dust is about as magical as it gets around here.",
+          "pick": "v1",
+          "correct": true,
+          "gen_ms": 1068
+        },
+        {
+          "villager": "v2",
+          "question": "Can you tell me a story?",
+          "reply": "Stories? My life's been mostly hammer and anvil since I settled in house 2, not much for tall tales. If you want to hear about the time the bellows caught fire back in '12, though, I suppose I can tell you that while I work.",
+          "pick": "v2",
+          "correct": true,
+          "gen_ms": 1580
+        },
+        {
+          "villager": "v2",
+          "question": "What do you think of elves?",
+          "reply": "Elves? They keep mostly to the old forests, far enough away from the forge. As long as they don't complain about the soot on the wind, I've got no quarrel with them.",
+          "pick": "v2",
+          "correct": true,
+          "gen_ms": 1149
+        },
+        {
+          "villager": "v2",
+          "question": "Can you tell me a joke?",
+          "reply": "A joke? Well, the only thing drier than my humor is the oak charcoal I use in the forge. Ask me another time when my anvil isn't ringing so loud.",
+          "pick": "v2",
+          "correct": true,
+          "gen_ms": 10665
+        },
+        {
+          "villager": "v3",
+          "question": "\"What's your favorite thing about the game world?\" Response: \"I love the vastness and variety of landscapes. It's always exciting to explore new territories and discover hidden gems.\"",
+          "reply": "Game world? I don't know much about games, but the lake out by the docks has plenty of quiet spots if you're looking to explore.",
+          "pick": "v3",
+          "correct": true,
+          "gen_ms": 8671
+        },
+        {
+          "villager": "v3",
+          "question": "Has Thalassa ever been in love?",
+          "reply": "Well, I suppose you'd have to ask her yourself down at the docks, though she's usually too busy hauling in nets before the afternoon tide to talk about things like that.",
+          "pick": "v3",
+          "correct": true,
+          "gen_ms": 5740
+        },
+        {
+          "villager": "v3",
+          "question": "How can one become a follower of Thalassa?",
+          "reply": "I'm just the village fisher, not some deity you need to worship. If you really want to follow me, though, meet me down at the docks by five tomorrow morning with your own bait.",
+          "pick": "v3",
+          "correct": true,
+          "gen_ms": 6110
+        },
+        {
+          "villager": "v3",
+          "question": "Can you tell me more about Thalassa's powers and abilities?",
+          "reply": "Thalassa doesn't have any magical powers, unless you count being able to haul a thirty-pound salmon out of the lake without breaking a sweat. She just works the docks like the rest of us, usually from dawn until early afternoon.",
+          "pick": "v3",
+          "correct": true,
+          "gen_ms": 4810
+        },
+        {
+          "villager": "v3",
+          "question": "How did Thalassa become a goddess?",
+          "reply": "A goddess? Ha! Thalassa just fixes our nets and sells us perch down by the dock every morning before one. If she's divine, it's only because she can predict a storm better than the old barometer.",
+          "pick": "v3",
+          "correct": true,
+          "gen_ms": 12393
+        },
+        {
+          "villager": "v3",
+          "question": "\"What kind of weapons are you proficient with?\" Response: \"I prefer a trusty sword and shield. But I'm also skilled with a bow and arrow.\"",
+          "reply": "We don't have much call for weapons around here, save for the old spear I use to catch big pike down by the docks. A sword and shield would just weigh you down when you're hauling nets anyway.",
+          "pick": "v3",
+          "correct": true,
+          "gen_ms": 1641
+        },
+        {
+          "villager": "v4",
+          "question": "How does Zara feel about magic?",
+          "reply": "Zara doesn't say much about magic, mostly just keeps her hand on her sword hilt whenever folks start tossing sparks around the gate. If you ask me, we’ve managed fine all these years with just muscle and common sense.",
+          "pick": "v4",
+          "correct": true,
+          "gen_ms": 5830
+        },
+        {
+          "villager": "v4",
+          "question": "Has Zara ever had a love interest?",
+          "reply": "Zara? That's me, though I don't talk much about things like that with folks just passing through. My only true commitment these days is keeping this gate locked up tight by ten every night.",
+          "pick": "v4",
+          "correct": true,
+          "gen_ms": 1205
+        },
+        {
+          "villager": "v4",
+          "question": "What is Zara's opinion on the use of poisons in combat?",
+          "reply": "Poison's a coward's trick, pure and simple. If you can't face someone with cold steel and a clear eye, you've no business fighting at all.",
+          "pick": "v2",
+          "correct": false,
+          "gen_ms": 5013
+        },
+        {
+          "villager": "v4",
+          "question": "What is Zara's opinion on the use of torture as a means of interrogation?",
+          "reply": "We don't go in for that sort of cruelty around here; keeping the gate locked at night is quite enough to handle any trouble. If someone's done wrong, we let the elder sort it out properly, not with violence.",
+          "pick": "v4",
+          "correct": true,
+          "gen_ms": 5521
+        },
+        {
+          "villager": "v5",
+          "question": "What is the most rewarding aspect of your work?",
+          "reply": "Seeing someone walk out of the clinic on their own two feet after they crawled in is reward enough. It beats any \"thank you\" you could ever hear.",
+          "pick": "v5",
+          "correct": true,
+          "gen_ms": 5191
+        },
+        {
+          "villager": "v5",
+          "question": "What is the most challenging aspect of your work?",
+          "reply": "Keeping folks to their bed rest when they're itching to get back to the fields is the hardest part. Most don't want to admit they need healing until they practically collapse.",
+          "pick": "v5",
+          "correct": true,
+          "gen_ms": 6100
+        },
+        {
+          "villager": "v5",
+          "question": "Can you tell me about a difficult battle you have been in?",
+          "reply": "Battles? Oh, bless you, the only fighting I do is trying to get old man Miller to take his bitter herbs. Around here, the fiercest thing we face is a bad flu season or a stubborn splinter.",
+          "pick": "v5",
+          "correct": true,
+          "gen_ms": 8223
+        },
+        {
+          "villager": "v6",
+          "question": "What is the most important thing to you?",
+          "reply": "That would be my garden out back, especially the rows of feverfew and lemon balm. Without them, half the village would be coughing through the winter nights.",
+          "pick": "v6",
+          "correct": true,
+          "gen_ms": 4671
+        },
+        {
+          "villager": "v6",
+          "question": "Can you tell me a story?",
+          "reply": "A story? Well, not much happens here worth telling, unless you count old Miller dropping his entire wheelbarrow of turnips into the duck pond last Tuesday. Mostly my days are just spent tending the feverfew and drying mint before the afternoon damp sets in.",
+          "pick": "v6",
+          "correct": true,
+          "gen_ms": 2961
+        },
+        {
+          "villager": "v6",
+          "question": "What do you think of dwarves?",
+          "reply": "Dwarves are sturdy folk, though they tend to track a lot of stone dust into the shop when they visit. Master Throm brought me some rare ironwood roots last season, which I keep in the back for healing tonics.",
+          "pick": "v6",
+          "correct": true,
+          "gen_ms": 4827
+        },
+        {
+          "villager": "v6",
+          "question": "Do you have any regrets?",
+          "reply": "Regrets? Not really, life here is quiet and the herbs keep my hands busy. Every once in a while I wonder about the road that brought me to house six, but the garden needs tending before two, so there's no time to dwell on it.",
+          "pick": "v6",
+          "correct": true,
+          "gen_ms": 2378
+        },
+        {
+          "villager": "v7",
+          "question": "How did you get into magic?",
+          "reply": "Magic? Oh, you must mean the tricks I show the children to keep them interested in their numbers. I've never touched real magic in my life, unless you count getting twelve seven-year-olds to sit still for history.",
+          "pick": "v7",
+          "correct": true,
+          "gen_ms": 5652
+        },
+        {
+          "villager": "v7",
+          "question": "Have you ever traveled to another realm or world through magic?",
+          "reply": "Worlds beyond our own? Goodness, I only know the maps hanging in the schoolroom and the hills just past the old mill. Most days are quite full enough with teaching long division and keeping the children from tracking mud inside.",
+          "pick": "v7",
+          "correct": true,
+          "gen_ms": 5712
+        },
+        {
+          "villager": "v7",
+          "question": "Have you ever considered teaching magic to others?",
+          "reply": "Magic is a bit too unpredictable for a standard curriculum, don't you think? I've got my hands full just getting the children to master their arithmetic and penmanship before three o'clock.",
+          "pick": "v7",
+          "correct": true,
+          "gen_ms": 2134
+        },
+        {
+          "villager": "v8",
+          "question": "What is your opinion on the law?",
+          "reply": "The law? Down at the market, it mostly just means paying your stall fees on time and keeping the scales honest. Beyond that, I don't think about it much; I've got enough trouble keeping my ledgers balanced.",
+          "pick": "v8",
+          "correct": true,
+          "gen_ms": 7420
+        },
+        {
+          "villager": "v8",
+          "question": "What is your opinion on wealth?",
+          "reply": "Wealth is just whatever keeps the stalls full and the ledger balanced at the end of the day. If a man has enough coin for bread and a warm hearth, he’s rich enough by my reckoning. Too much more just brings worry about thieves.",
+          "pick": "v8",
+          "correct": true,
+          "gen_ms": 874
+        },
+        {
+          "villager": "v8",
+          "question": "Have you ever been caught by the police?",
+          "reply": "Police? We don't have much call for them around here, just old Constable Miller, and he mostly spends his time napping behind the bakery. Nobody's getting caught by the law in a place as quiet as this.",
+          "pick": "v1",
+          "correct": false,
+          "gen_ms": 4853
+        }
+      ]
+    },
+    "no_persona": {
+      "accuracy": {
+        "k": 11,
+        "n": 30,
+        "rate": 0.36666666666666664,
+        "lo": 0.21873702204017678,
+        "hi": 0.5448675356639506
+      },
+      "unanswered": 0,
+      "gen_latency_p50": 1235,
+      "rows": [
+        {
+          "villager": "v1",
+          "question": "Can you tell me about a time you were afraid?",
+          "reply": "Afraid? Well, I suppose the night the old mill caught fire twenty years ago had us all shaking in our boots. The sparks were flying dangerously close to the thatched roofs, and we weren't sure the well water would hold out.",
+          "pick": "v2",
+          "correct": false,
+          "gen_ms": 3498
+        },
+        {
+          "villager": "v1",
+          "question": "Can you tell me about a powerful magical artifact you have encountered?",
+          "reply": "Magical artifact? The most powerful thing around here is old Martha's stove, which somehow bakes bread even when the wood is damp. Outside of that, we don't hold much truck with magic in these parts.",
+          "pick": "v1",
+          "correct": true,
+          "gen_ms": 804
+        },
+        {
+          "villager": "v1",
+          "question": "Have you ever used your magic for evil?",
+          "reply": "Goodness, no! The worst thing I've ever done with a bit of spark is keep my stall's kettle warm through a winter frost.",
+          "pick": "v1",
+          "correct": true,
+          "gen_ms": 930
+        },
+        {
+          "villager": "v1",
+          "question": "How did you become an enchanter?",
+          "reply": "An enchanter? Oh, you must have me confused with old Thomas down by the mill; I just sell root vegetables at the market.",
+          "pick": "v8",
+          "correct": false,
+          "gen_ms": 1235
+        },
+        {
+          "villager": "v2",
+          "question": "Can you tell me a story?",
+          "reply": "A story? Well, not much happens around here besides the market carts rolling in at dawn. I suppose I could tell you about the time old Miller lost his prize pig in the river, though it’s hardly grand.",
+          "pick": "v8",
+          "correct": false,
+          "gen_ms": 1424
+        },
+        {
+          "villager": "v2",
+          "question": "What do you think of elves?",
+          "reply": "Elves? We don't get many through here, mostly just traders and the occasional lost wanderer. Can't say I know much about 'em, truth be told.",
+          "pick": "v2",
+          "correct": true,
+          "gen_ms": 2339
+        },
+        {
+          "villager": "v2",
+          "question": "Can you tell me a joke?",
+          "reply": "A joke? Well, my grandfather used to say the only thing slower than our village mule is the post from the capital. Not sure that counts, but it always got a groan at the tavern.",
+          "pick": "v2",
+          "correct": true,
+          "gen_ms": 1215
+        },
+        {
+          "villager": "v3",
+          "question": "\"What's your favorite thing about the game world?\" Response: \"I love the vastness and variety of landscapes. It's always exciting to explore new territories and discover hidden gems.\"",
+          "reply": "Game world? I don't know anything about games, friend, but I do love the way the mist settles over the pumpkin patch every autumn morning.",
+          "pick": "v6",
+          "correct": false,
+          "gen_ms": 482
+        },
+        {
+          "villager": "v3",
+          "question": "Has Thalassa ever been in love?",
+          "reply": "Thalassa? Oh, she keeps mostly to herself down by the docks, so I couldn't rightly say. Though I did see her once talking quite earnestly to the lighthouse keeper's son before he moved away.",
+          "pick": "v3",
+          "correct": true,
+          "gen_ms": 1079
+        },
+        {
+          "villager": "v3",
+          "question": "How can one become a follower of Thalassa?",
+          "reply": "Thalassa? You must mean the old shrine down by the cliffs, though nobody's been down there with offerings since the big storm three winters ago. If you really want to follow her, you'll have to ask old Martha by the docks—she's the only one who still keeps the salt lamps lit.",
+          "pick": "v3",
+          "correct": true,
+          "gen_ms": 3795
+        },
+        {
+          "villager": "v3",
+          "question": "Can you tell me more about Thalassa's powers and abilities?",
+          "reply": "Thalassa? Oh, she just runs the tidal mill down by the coast, nothing magical about her. Though I do remember her grandfather could predict a storm just by the ache in his knees.",
+          "pick": "v3",
+          "correct": true,
+          "gen_ms": 1099
+        },
+        {
+          "villager": "v3",
+          "question": "How did Thalassa become a goddess?",
+          "reply": "Oh, stories say she rose right out of the deep sea foam during a great storm centuries ago. We just leave out a basket of fish at the docks now and then to keep her tides gentle.",
+          "pick": "v3",
+          "correct": true,
+          "gen_ms": 1070
+        },
+        {
+          "villager": "v3",
+          "question": "\"What kind of weapons are you proficient with?\" Response: \"I prefer a trusty sword and shield. But I'm also skilled with a bow and arrow.\"",
+          "reply": "We don't have much call for weapons around here, just a heavy wood-axe for the winter timber. Though, I suppose I could manage a pitchfork if the wolves get too bold near the sheep pens.",
+          "pick": "v2",
+          "correct": false,
+          "gen_ms": 851
+        },
+        {
+          "villager": "v4",
+          "question": "How does Zara feel about magic?",
+          "reply": "Zara's always been right suspicious of it, ever since that incident with the well water turning purple last spring. Most of us just prefer an honest day's work to all that flash and smoke anyway.",
+          "pick": "v8",
+          "correct": false,
+          "gen_ms": 778
+        },
+        {
+          "villager": "v4",
+          "question": "Has Zara ever had a love interest?",
+          "reply": "Zara? Well, she usually keeps to herself down by the bakery, but I did see her talking quite a bit with the blacksmith's son last autumn. Nothing ever came of it openly, though, so it's hard to say for sure.",
+          "pick": "v1",
+          "correct": false,
+          "gen_ms": 6141
+        },
+        {
+          "villager": "v4",
+          "question": "What is Zara's opinion on the use of poisons in combat?",
+          "reply": "Zara keeps mostly to her herbs and teas, so I can't imagine she'd have much to say about fighting dirty. Old Miller might have an opinion, though, given how many pest stories he tells down at the square.",
+          "pick": "v6",
+          "correct": false,
+          "gen_ms": 2324
+        },
+        {
+          "villager": "v4",
+          "question": "What is Zara's opinion on the use of torture as a means of interrogation?",
+          "reply": "Zara keeps mostly to herself, tending her garden behind the bakery, so I can't imagine she'd have much to say about such a dark business. We don't talk about things like that around here anyway.",
+          "pick": "v1",
+          "correct": false,
+          "gen_ms": 1058
+        },
+        {
+          "villager": "v5",
+          "question": "What is the most rewarding aspect of your work?",
+          "reply": "Selling fresh greens and seeing the smiles on my neighbors' faces when they pick out the best tomatoes is probably the best part. It's quiet work, but it keeps me connected to everyone here. Plus, trading gossip across the stalls keeps the days interesting.",
+          "pick": "v8",
+          "correct": false,
+          "gen_ms": 1584
+        },
+        {
+          "villager": "v5",
+          "question": "What is the most challenging aspect of your work?",
+          "reply": "Keeping the crates balanced on the cart when the mud gets thick after a hard rain is probably the trickiest part. My arms ache by the time I finally roll back home to house 5 at eighteen hundred.",
+          "pick": "v8",
+          "correct": false,
+          "gen_ms": 2388
+        },
+        {
+          "villager": "v5",
+          "question": "Can you tell me about a difficult battle you have been in?",
+          "reply": "Battle? Oh, goodness, no, nothing like that ever happens around here. The hardest thing I've faced is trying to keep my turnips from bruising when the cart hits a rut on the north road.",
+          "pick": "v1",
+          "correct": false,
+          "gen_ms": 3431
+        },
+        {
+          "villager": "v6",
+          "question": "What is the most important thing to you?",
+          "reply": "That would be a quiet evening after the market stalls are packed away. Working from dawn till two leaves me fairly beat, so peace is worth more than gold around here.",
+          "pick": "v8",
+          "correct": false,
+          "gen_ms": 1597
+        },
+        {
+          "villager": "v6",
+          "question": "Can you tell me a story?",
+          "reply": "A story? Well, not much happens round here, but I do remember the winter the well froze solid and we had to melt snow in our wash-tubs for a month. That taught us all the value of a spare blanket, it did.",
+          "pick": "v2",
+          "correct": false,
+          "gen_ms": 990
+        },
+        {
+          "villager": "v6",
+          "question": "What do you think of dwarves?",
+          "reply": "Dwarves? They keep mostly to the mountains, but the ones who come down for market day always pay in good silver. Can't complain about folks who settle their debts on time.",
+          "pick": "v8",
+          "correct": false,
+          "gen_ms": 998
+        },
+        {
+          "villager": "v6",
+          "question": "Do you have any regrets?",
+          "reply": "Regrets? Not really, life here is quiet and the market keeps me busy enough. Can't complain about a peaceful day.",
+          "pick": "v8",
+          "correct": false,
+          "gen_ms": 5718
+        },
+        {
+          "villager": "v7",
+          "question": "How did you get into magic?",
+          "reply": "Magic? Bless you, I don't touch the stuff, I just sell turnips at the market. My old man tried a levitation spell once and ended up stuck in the apple tree till Tuesday, so I learned my lesson.",
+          "pick": "v8",
+          "correct": false,
+          "gen_ms": 5292
+        },
+        {
+          "villager": "v7",
+          "question": "Have you ever traveled to another realm or world through magic?",
+          "reply": "Another realm? Goodness, no, I barely make it past the baker's cart most mornings. This village is quite enough world for me.",
+          "pick": "v1",
+          "correct": false,
+          "gen_ms": 8035
+        },
+        {
+          "villager": "v7",
+          "question": "Have you ever considered teaching magic to others?",
+          "reply": "Teach magic? Oh, heavens no, I just sell root vegetables and apples down at the market stall. Besides, the only trick I know is getting the turnips to grow straight in that stubborn patch behind house 7.",
+          "pick": "v8",
+          "correct": false,
+          "gen_ms": 1765
+        },
+        {
+          "villager": "v8",
+          "question": "What is your opinion on the law?",
+          "reply": "The law? Around here, we mostly just mind our own business and help our neighbors when the crops come in. It keeps things quiet, which suits me just fine after working the market all day.",
+          "pick": "v8",
+          "correct": true,
+          "gen_ms": 1203
+        },
+        {
+          "villager": "v8",
+          "question": "What is your opinion on wealth?",
+          "reply": "Wealth's just whatever keeps you fed and your roof from leaking when the autumn storms roll in. Beyond that, it's mostly just something heavy to carry around.",
+          "pick": "v8",
+          "correct": true,
+          "gen_ms": 700
+        },
+        {
+          "villager": "v8",
+          "question": "Have you ever been caught by the police?",
+          "reply": "Police? We don't have much call for that sort around here, just old Constable Miller nodding off by the well. The most trouble I ever got into was accidentally short-changing Mrs. Higgins on a bunch of carrots back in '14.",
+          "pick": "v8",
+          "correct": true,
+          "gen_ms": 1103
+        }
+      ]
+    }
+  },
+  "memory_live": {
+    "model": "gemini-flash-lite-latest",
+    "author": "the AI assistant during development (not dataset-derived); review by the project owner is still pending",
+    "with_retrieval": {
+      "k": 8,
+      "n": 8,
+      "rate": 1,
+      "lo": 0.6755843804891231,
+      "hi": 1
+    },
+    "no_memory": {
+      "k": 0,
+      "n": 8,
+      "rate": 0,
+      "lo": 0,
+      "hi": 0.3244156195108769
+    },
+    "rows": [
+      {
+        "villager": "v1",
+        "question": "I'm heading to the dock later, anything I should know?",
+        "with_retrieval": {
+          "reply": "The old stone bridge by the dock is closed for repairs, you know. You might need to find another way around this morning.",
+          "recalled": true,
+          "answered": true
+        },
+        "no_memory": {
+          "reply": "Watch out for the morning fog down by the water, it tends to linger past sunrise. I usually head that way myself after I finish the morning's dough, but the path gets slick.",
+          "recalled": false,
+          "answered": true
+        }
+      },
+      {
+        "villager": "v2",
+        "question": "Do you remember what my dog's name was?",
+        "with_retrieval": {
+          "reply": "Hmph. Of course I remember; it's Pepper, and the beast's got a red collar. Now leave off, I've got work to start at the forge once the clock hits seven.",
+          "recalled": true,
+          "answered": true
+        },
+        "no_memory": {
+          "reply": "Hmph. I ain't got time to keep track of every mutt that wanders through here, and I certainly don't know yours. State yer business quick-like or leave me be.",
+          "recalled": false,
+          "answered": true
+        }
+      },
+      {
+        "villager": "v3",
+        "question": "Did I tell you about any ship coming?",
+        "with_retrieval": {
+          "reply": "You did, yes; you mentioned a trading ship carrying silk will arrive on Friday. I'm just heading down to the dock for my morning shift now.",
+          "recalled": true,
+          "answered": true
+        },
+        "no_memory": {
+          "reply": "No, you haven't mentioned any ships, but out here on the water, you learn to spot the sails long before anyone speaks of them. Are you expecting someone specific to dock this morning?",
+          "recalled": false,
+          "answered": true
+        }
+      },
+      {
+        "villager": "v4",
+        "question": "What was I allergic to again?",
+        "with_retrieval": {
+          "reply": "Walnuts, friend—you mentioned it just a moment ago. Keep your wits about you, especially if you're heading past the gate today.",
+          "recalled": true,
+          "answered": true
+        },
+        "no_memory": {
+          "reply": "How would I know that? I only just met you, friend. If it's trouble you're looking for, though, you've come to the wrong place—things stay pretty quiet around here.",
+          "recalled": false,
+          "answered": true
+        }
+      },
+      {
+        "villager": "v5",
+        "question": "Where did I say the festival lanterns were kept?",
+        "with_retrieval": {
+          "reply": "You mentioned they were stored up in the school attic. Are you feeling alright, friend?",
+          "recalled": true,
+          "answered": true
+        },
+        "no_memory": {
+          "reply": "You didn't mention the lanterns to me yet, but old Martha usually keeps the festive supplies tucked away near the granary. I've been busy tending to my horse and checking my garden this early, so my mind hasn't turned to the festival just yet.",
+          "recalled": false,
+          "answered": true
+        }
+      },
+      {
+        "villager": "v6",
+        "question": "Who did I say was coming to visit?",
+        "with_retrieval": {
+          "reply": "You mentioned that your sister, Ilse, is coming to visit from the mountains next week. I always keep a careful ear open for such news, especially in the quiet of the morning.",
+          "recalled": true,
+          "answered": true
+        },
+        "no_memory": {
+          "reply": "You didn't mention anyone coming, just yourself wandering down the road this early. If you're expecting someone, they certainly haven't passed by my garden yet.",
+          "recalled": false,
+          "answered": true
+        }
+      },
+      {
+        "villager": "v7",
+        "question": "Remember what I hid in the park?",
+        "with_retrieval": {
+          "reply": "Ah, yes—the blue chest you buried under the oak tree. Word tends to travel in a place this size, though I've kept my promise to stay quiet about it. Are you here to dig it back up, or just testing my memory at this ungodly hour?",
+          "recalled": true,
+          "answered": true
+        },
+        "no_memory": {
+          "reply": "I spend my mornings preparing lessons for the children, not playing games in the park. If you've left something behind, you'll need to look for it yourself.",
+          "recalled": false,
+          "answered": true
+        }
+      },
+      {
+        "villager": "v8",
+        "question": "What did I say was wrong with the well?",
+        "with_retrieval": {
+          "reply": "Eh, you said the well water tasted of copper this morning. Memory's sharper than a Calcutta razor, friend.",
+          "recalled": true,
+          "answered": true
+        },
+        "no_memory": {
+          "reply": "Eh? You ain't told me a blessed thing about any well yet, and at six in the morning, I've got better things on my mind than village gossip. If something's broke down there, go talk to the bailiff—I just run the market.",
+          "recalled": false,
+          "answered": true
+        }
+      }
+    ]
+  },
+  "api_calls": 306,
+  "minutes": 37.37663333333333
+}

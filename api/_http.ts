@@ -1,7 +1,7 @@
 // Shared wrapper for the serverless functions (files starting with _ are not routes).
 import { HttpError, makeEnv, type Env } from "../server/handlers";
 
-let env: Env | undefined;   // one per warm instance; the budget itself lives in Upstash when configured
+let env: Env | undefined;   // one per warm instance (limits are per instance; the free key cannot be charged)
 export const getEnv = () => (env ??= makeEnv());
 
 const json = (status: number, body: unknown) =>
