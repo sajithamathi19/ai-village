@@ -120,7 +120,7 @@ npm run dev                       # http://localhost:5173: the Worker + Durable 
 # real Gemini: put GEMINI_API_KEY in .env (see .env.example), then
 npm run dev -- --var MOCK_AI:0    # open two browser windows to see the shared village
 
-npm test                          # 64 unit tests: agents, errands, server (fake fetch), shared village (fake sockets)
+npm test                          # 65 unit tests: agents, errands, server (fake fetch), shared village (fake sockets)
 .venv/bin/python -m pytest tests  # 19 Python tests: pipeline, art
 npm run test:e2e                  # 9 end-to-end tests in real Chrome against the real Worker + SQLite
 npm run eval:offline              # router / memory / gossip metrics, no API calls

@@ -99,7 +99,7 @@ export class VillageServer {
     const tok = validToken(token) ? token : null;
     const saved = tok ? this.store.loadProfile(tok) : null;
     const profile = saved ?? newProfile(`${ADJECTIVES[n % ADJECTIVES.length]} ${NOUNS[Math.floor(n / ADJECTIVES.length) % NOUNS.length]}`);
-    const p: Player = { id, name: profile.name, pos: { ...SPAWN }, socket, talks: [], moves: [], token: tok, profile };
+    const p: Player = { id, name: profile.name, pos: this.spawnTile(), socket, talks: [], moves: [], token: tok, profile };
     this.players.set(id, p);
     this.send(p, { type: "welcome", build: BUILD, you: { id, name: p.name, ...p.pos }, roster: handleRoster(), mode: this.env.mock ? "mock" : "live",
                    tick: this.snapshot(this.village.log.slice(-14)) });
@@ -107,6 +107,19 @@ export class VillageServer {
     if (saved) this.send(p, { type: "toast", text: `Welcome back, ${p.name}!` });
     else this.send(p, { type: "toast", text: "Click a villager and ask if they need help with anything." });
     return id;
+  }
+
+  /** the start tile, or the nearest free tile next to it, so two players never stand on (and label) the same spot */
+  private spawnTile() {
+    const taken = new Set([...this.players.values()].map((p) => `${p.pos.x},${p.pos.y}`));
+    for (let r = 0; r <= 4; r++) {
+      for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        const t = { x: SPAWN.x + dx, y: SPAWN.y + dy };
+        if (!isBlocked(t.x, t.y) && !taken.has(`${t.x},${t.y}`)) return t;
+      }
+    }
+    return { ...SPAWN };
   }
 
   async disconnect(id: string) {

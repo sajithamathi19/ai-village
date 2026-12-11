@@ -201,4 +201,11 @@ describe("shared village server", () => {
     expect(last(sock, "profile")!.errands).toHaveLength(0);
     expect(sock.sent.some((m) => m.type === "toast" && /Too late/.test(m.text))).toBe(true);
   });
+
+  it("players who join together start on different tiles", async () => {
+    const srv = await server();
+    for (let i = 0; i < 5; i++) srv.connect(fakeSocket());
+    const tiles = new Set([...srv.players.values()].map((p) => `${p.pos.x},${p.pos.y}`));
+    expect(tiles.size).toBe(5);
+  });
 });
