@@ -61,8 +61,28 @@ export function openPlaces(hour: number): PlaceId[] {
 }
 
 /** Tiles a villager can't walk through: building interiors (doors stay walkable) and the water. */
+/** open-air places: you can walk around inside them */
+export const OPEN_AIR = new Set<PlaceId>(["park", "garden"]);
+
+export const inside = (p: Place, x: number, y: number) => x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h;
+
 export function isBlocked(x: number, y: number): boolean {
   if (x < 0 || y < 0 || x >= GRID.w || y >= GRID.h) return true;
   if (x >= 35 && y >= 20) return true;   // the harbour water
-  return PLACES.some((p) => x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h);
+  return PLACES.some((p) => !OPEN_AIR.has(p.id) && inside(p, x, y));
+}
+
+/** where people can stand at a place: inside open-air places, otherwise on the tiles around the door */
+export function spotsAt(id: PlaceId): { x: number; y: number }[] {
+  const p = PLACE_BY_ID[id];
+  const out: { x: number; y: number }[] = [];
+  if (OPEN_AIR.has(id)) {
+    for (let y = p.y; y < p.y + p.h; y++) for (let x = p.x; x < p.x + p.w; x++) out.push({ x, y });
+    return out;
+  }
+  for (let dy = 0; dy <= 1; dy++) for (let dx = -2; dx <= 2; dx++) {
+    const t = { x: p.door.x + dx, y: p.door.y + dy };
+    if (!isBlocked(t.x, t.y)) out.push(t);
+  }
+  return out.sort((a, b) => Math.abs(a.x - p.door.x) + Math.abs(a.y - p.door.y) - Math.abs(b.x - p.door.x) - Math.abs(b.y - p.door.y));
 }

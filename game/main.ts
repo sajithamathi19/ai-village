@@ -6,7 +6,7 @@ import { GRID } from "../agents/world";
 import { BUILD } from "../server/build";
 import type { ServerMessage } from "../server/village-server";
 import { ClientWorld } from "./client-world";
-import { TILE, VillageScene, ZOOM } from "./scene";
+import { COLORS, hex, TILE, VillageScene, ZOOM } from "./scene";
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -23,11 +23,30 @@ let ticks = 0;
 let retry = 0;
 const log: { t: number; kind: string; text: string }[] = [];
 const send = (m: object) => { if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(m)); };
+let lastCard: Extract<ServerMessage, { type: "card" }> | null = null;
+
+/** a private id kept in this browser, so the village remembers you (name, hearts, errands) next visit */
+function token() {
+  let t = localStorage.getItem("aiv-token");
+  if (!t) { t = crypto.randomUUID().replace(/-/g, ""); localStorage.setItem("aiv-token", t); }
+  return t;
+}
+const colorOf = (id: string) => hex(COLORS[Math.max(0, world!.villagers.findIndex((v) => v.id === id)) % COLORS.length]);
+const avatar = (id: string, cls = "") => `<span class="avatar ${cls}" style="background:${colorOf(id)}">${esc(world!.get(id).name[0])}</span>`;
+const hearts = (n: number) => `${"♥".repeat(n)}<span class="off">${"♥".repeat(5 - n)}</span>`;
+
+function toast(text: string) {
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.textContent = text;
+  $("#toasts").append(el);
+  setTimeout(() => el.remove(), 4600);
+}
 
 function setStatus(text: string, cls: string) { const el = $("#mode"); el.textContent = text; el.className = `badge ${cls}`; }
 
 function connect() {
-  ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
+  ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws?token=${token()}`);
   ws.onopen = () => { retry = 0; };
   ws.onmessage = (e) => onMessage(JSON.parse(e.data) as ServerMessage);
   ws.onclose = () => {
@@ -47,6 +66,17 @@ function onMessage(m: ServerMessage) {
       log.length = 0;
       addEvents(m.tick.events);
       break;
+    case "profile":
+      if (!world) break;
+      world.profile = m;
+      $("#you").textContent = m.name;
+      $("#score").textContent = `❤ ${Object.values(m.hearts).reduce((a, b) => a + b, 0)} · ✔ ${m.done}`;
+      renderErrands();
+      if (lastCard) renderCard(lastCard);
+      break;
+    case "toast":
+      toast(m.text);
+      break;
     case "tick":
       world?.apply(m);
       addEvents(m.events);
@@ -54,6 +84,7 @@ function onMessage(m: ServerMessage) {
       $("#online").textContent = `${m.players.length} online`;
       if (selected && ++ticks % 5 === 0) send({ type: "inspect", villagerId: selected });
       renderChatAccess();
+      if (ticks % 5 === 0) renderErrands();
       break;
     case "card":
       if (m.villagerId === selected) renderCard(m);
@@ -62,19 +93,22 @@ function onMessage(m: ServerMessage) {
       const v = world?.get(m.villagerId);
       if (v && m.villagerId === selected) {
         $("#pending")?.remove();
-        chat(`<b>${esc(v.name)}:</b> ${esc(m.reply)} ${badge(m.source)}`);
+        chat(`${avatar(v.id, "sm")}<span class="text">${esc(m.reply)}${badge(m.source)}</span>`);
       }
+      if (m.villagerId === selected) send({ type: "inspect", villagerId: selected });   // show the new memory right away
       break;
     }
     case "error":
       if (m.message === "move rejected") world?.moveRejected();
-      else { $("#pending")?.remove(); chat(`<i>${esc(m.message)}</i>`); }
+      else { $("#pending")?.remove(); chat(esc(m.message), "note"); }
       break;
   }
 }
 
 function select(id: string) {
   selected = id;
+  lastCard = null;
+  if (world) world.selected = id;
   $("#chatlog").innerHTML = "";
   send({ type: "inspect", villagerId: id });
   renderChatAccess();
@@ -97,23 +131,59 @@ function addEvents(events: { t: number; kind: string; text: string }[]) {
   if (!events.length) return;
   log.push(...events);
   log.splice(0, Math.max(0, log.length - 14));
-  $("#log").innerHTML = [...log].reverse().map((e) => `<li class="${esc(e.kind)}">${clock(e.t).slice(6)} ${esc(e.text)}</li>`).join("");
+  $("#log").innerHTML = [...log].reverse().map((e) => `<li class="${esc(e.kind)}"><span class="t">${clock(e.t).slice(6)}</span>${esc(e.text)}</li>`).join("");
 }
 
 function renderCard(c: Extract<ServerMessage, { type: "card" }>) {
-  const v = world!.get(c.villagerId);
-  const why = !c.last ? "" : c.last.budget ? ` <small>(${esc(c.last.budget.replace(/_/g, " "))})</small>`
-    : c.last.fallback ? " <small>(model unavailable, followed schedule)</small>"
-    : !c.last.validFirstTry && c.last.attempts > 1 ? " <small>(fixed after validator feedback)</small>" : "";
-  $("#card").className = "";
+  lastCard = c;
+  const v = world!.get(c.villagerId), near = world!.near(v.id);
+  const why = !c.last ? "" : c.last.budget ? ` (${esc(c.last.budget.replace(/_/g, " "))})`
+    : c.last.fallback ? " (model unavailable, followed its schedule)"
+    : !c.last.validFirstTry && c.last.attempts > 1 ? " (fixed after validator feedback)" : "";
+  const forThem = world!.profile.errands.find((e) => e.to === v.id && e.status === "open");
+  const fromThem = world!.profile.errands.find((e) => e.from === v.id && e.status === "open");
+  const actions = !near ? `<span class="note">Walk closer to ${esc(v.name)} to talk or help.</span>`
+    : forThem ? `<button class="deliver" data-act="deliver">📩 Deliver ${esc(world!.get(forThem.from).name)}'s message</button>`
+    : fromThem ? `<span class="note">Waiting for you to reach ${esc(world!.get(fromThem.to).name)}.</span>`
+    : `<button data-act="errand">📜 Need any help?</button>`;
+  $("#card").className = "box";
   $("#card").innerHTML = `
-    <h3>${esc(v.name)}</h3><div class="role">the ${esc(v.role)} · works at the ${esc(v.workplace)} ${v.work_hours[0]}:00–${v.work_hours[1]}:00</div>
-    <div class="doing">Now: <b>${esc(c.doing)}</b></div>
-    <div>Last decision: ${c.last ? badge(c.last.source) + why : "—"}</div>
-    <div class="facts"><b>About ${esc(v.name)}:</b> ${v.facts.map(esc).join(" · ")}</div>
-    <ul>${c.memories.map((m) => `<li>${clock(m.t).slice(6)} ${esc(m.text)}</li>`).join("") || "<li>no memories yet</li>"}</ul>`;
+    <div class="who">${avatar(v.id)}<div><h3>${esc(v.name)}</h3>
+      <div class="role">${esc(cap(v.role))} · ${esc(cap(v.workplace))} ${v.work_hours[0]}:00–${v.work_hours[1]}:00</div></div>
+      <div class="hearts" title="friendship">${hearts(world!.hearts(v.id))}</div></div>
+    <div class="doing">${esc(cap(c.doing))}</div>
+    <div class="actions">${actions}</div>
+    <h4>${esc(v.name)} remembers</h4>
+    <ul>${c.memories.map((m) => `<li><span class="t">${clock(m.t).slice(6)}</span>${esc(m.text)}</li>`).join("") || "<li>nothing yet</li>"}</ul>
+    <details><summary>About ${esc(v.name)}</summary>${v.facts.map(esc).join(" · ")}</details>
+    <div class="decision">Last decision: ${c.last ? badge(c.last.source) + why : "—"}</div>`;
 }
 
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+function renderErrands() {
+  if (!world) return;
+  const open = world.profile.errands.filter((e) => e.status === "open");
+  $("#errands").innerHTML = open.length ? open.map((e) => {
+    const left = e.due - world!.t, from = world!.get(e.from), to = world!.get(e.to);
+    return `<li data-to="${esc(e.to)}">📩 Ask <b>${esc(to.name)}</b> for ${esc(e.item)} <span class="t">for ${esc(from.name)}</span>
+      <span class="due${left < 60 ? " soon" : ""}">${Math.max(0, Math.floor(left / 60))}h ${Math.max(0, left % 60)}m</span></li>`;
+  }).join("") : `<li class="empty">No errands yet. Click a villager and ask if they need help.</li>`;
+}
+
+$("#errands").addEventListener("click", (ev) => {
+  const li = (ev.target as HTMLElement).closest("li[data-to]") as HTMLElement | null;
+  if (li) select(li.dataset.to!);
+});
+
+$("#card").addEventListener("click", (ev) => {
+  const act = (ev.target as HTMLElement).closest("button[data-act]") as HTMLButtonElement | null;
+  if (!act || !selected) return;
+  act.disabled = true;
+  send({ type: act.dataset.act, villagerId: selected });
+});
+
+let wasNear = false;
 function renderChatAccess() {
   if (!world) return;
   const near = selected ? world.near(selected) : false;
@@ -122,10 +192,12 @@ function renderChatAccess() {
   input.disabled = !near;
   ($("#chatform button") as HTMLButtonElement).disabled = !near;
   input.placeholder = near ? `Say something to ${world.get(selected!).name}…` : "Walk closer to talk…";
+  if (lastCard && near !== wasNear) renderCard(lastCard);   // show or hide the errand buttons right away
+  wasNear = near;
 }
 
-function chat(html: string, id?: string) {
-  $("#chatlog").insertAdjacentHTML("beforeend", `<p${id ? ` id="${id}"` : ""}>${html}</p>`);
+function chat(html: string, cls = "", id?: string) {
+  $("#chatlog").insertAdjacentHTML("beforeend", `<p class="${cls}"${id ? ` id="${id}"` : ""}>${html}</p>`);
   $("#chatlog").scrollTop = 1e9;
 }
 
@@ -135,8 +207,8 @@ $("#chatform").addEventListener("submit", (ev) => {
   const message = input.value.trim();
   if (!message || !selected || !world) return;
   input.value = "";
-  chat(`<span class="you">You: ${esc(message)}</span>`);
-  chat(`<i>${esc(world.get(selected).name)} is thinking…</i>`, "pending");
+  chat(`<span class="text">${esc(message)}</span>`, "mine");
+  chat(`${avatar(selected, "sm")}<span class="text typing" aria-label="${esc(world.get(selected).name)} is typing"><span></span><span></span><span></span></span>`, "", "pending");
   send({ type: "talk", villagerId: selected, message });
 });
 

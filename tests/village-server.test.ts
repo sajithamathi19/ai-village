@@ -13,11 +13,13 @@ const last = <T extends ServerMessage["type"]>(s: ReturnType<typeof fakeSocket>,
   [...s.sent].reverse().find((m) => m.type === type) as Extract<ServerMessage, { type: T }> | undefined;
 
 function memoryStore() {
-  const st = { saved: null as SavedVillage | null, saves: 0, chats: [] as unknown[] };
+  const st = { saved: null as SavedVillage | null, saves: 0, chats: [] as unknown[], profiles: new Map<string, string>() };
   const store: Store = {
     async load() { return st.saved ? structuredClone(st.saved) : null; },
     async save(v) { st.saved = structuredClone(v); st.saves++; },
     async logChat(r) { st.chats.push(r); },
+    loadProfile(t) { const p = st.profiles.get(t); return p ? JSON.parse(p) : null; },
+    saveProfile(t, p) { st.profiles.set(t, JSON.stringify(p)); },
   };
   return { st, store };
 }
@@ -143,5 +145,60 @@ describe("shared village server", () => {
     await srv.message(id, JSON.stringify({ type: "hack" }));
     await srv.message(id, JSON.stringify({ type: "talk", villagerId: "nobody", message: "x" }));
     expect(sock.sent.filter((m) => m.type === "error")).toHaveLength(3);
+  });
+
+  it("errand loop: ask, walk to the recipient, deliver, earn hearts, and keep them on the next visit", async () => {
+    const { st, store } = memoryStore();
+    const srv = await server(store);
+    const token = "tok_abcdefghijklmnop";
+    const sock = fakeSocket();
+    const id = srv.connect(sock, token)!;
+    const giver = srv.village.villagers.find((v) => v.v.role === "baker")!;
+    giver.asleep = false;
+    standNextTo(srv, id, giver.v.id);
+    await srv.message(id, JSON.stringify({ type: "errand", villagerId: giver.v.id }));
+    const errand = last(sock, "profile")!.errands[0];
+    expect(errand).toMatchObject({ from: giver.v.id, status: "open" });
+    expect(last(sock, "reply")?.source).toBe("errand");
+
+    await srv.message(id, JSON.stringify({ type: "deliver", villagerId: errand.to }));   // too far away
+    expect(last(sock, "error")?.message).toMatch(/walk closer/);
+    standNextTo(srv, id, errand.to);
+    await srv.message(id, JSON.stringify({ type: "deliver", villagerId: errand.to }));
+    expect(last(sock, "profile")).toMatchObject({ done: 1, errands: [], hearts: { [giver.v.id]: 1, [errand.to]: 1 } });
+    expect(srv.village.get(giver.v.id).memory.items.at(-1)?.text).toMatch(/delivered my request/);
+
+    await srv.disconnect(id);
+    const again = fakeSocket();
+    srv.connect(again, token);
+    expect(last(again, "profile")).toMatchObject({ name: last(sock, "profile")!.name, done: 1 });
+    expect(last(again, "toast")?.text).toMatch(/Welcome back/);
+    expect(st.profiles.size).toBe(1);
+  });
+
+  it("invalid tokens get a fresh guest profile that is never stored", async () => {
+    const { st, store } = memoryStore();
+    const srv = await server(store);
+    const sock = fakeSocket();
+    const id = srv.connect(sock, "short")!;
+    const giver = srv.village.villagers[0];
+    giver.asleep = false;
+    standNextTo(srv, id, giver.v.id);
+    await srv.message(id, JSON.stringify({ type: "errand", villagerId: giver.v.id }));
+    expect(last(sock, "profile")!.errands).toHaveLength(1);
+    expect(st.profiles.size).toBe(0);
+  });
+
+  it("an errand that is not delivered in time expires with a message", async () => {
+    const srv = await server();
+    const sock = fakeSocket();
+    const id = srv.connect(sock, "tok_abcdefghijklmnop")!;
+    const giver = srv.village.villagers[0];
+    giver.asleep = false;
+    standNextTo(srv, id, giver.v.id);
+    await srv.message(id, JSON.stringify({ type: "errand", villagerId: giver.v.id }));
+    for (let i = 0; i < 245; i++) await srv.tick();
+    expect(last(sock, "profile")!.errands).toHaveLength(0);
+    expect(sock.sent.some((m) => m.type === "toast" && /Too late/.test(m.text))).toBe(true);
   });
 });

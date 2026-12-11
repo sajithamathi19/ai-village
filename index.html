@@ -10,21 +10,25 @@
 <body>
   <main>
     <section id="stage">
-      <div id="game"></div>
-      <p class="hint">One shared village for everyone online · move with <b>WASD</b>/arrows or tap the ground · click a villager · walk close to chat</p>
+      <div id="game"><div id="toasts" aria-live="polite"></div></div>
+      <p class="hint"><b>WASD</b> / arrows or tap to walk · click a villager · ask for an errand, deliver it, make friends</p>
     </section>
     <aside id="panel">
-      <header>
-        <h1>AI Village</h1>
-        <div class="row"><span id="clock">day 1 06:00</span><span id="mode" class="badge">…</span></div>
-        <div class="row sub"><span>You are <b id="you">…</b></span><span id="online">connecting…</span></div>
+      <header class="box">
+        <div class="row"><h1>🏘️ AI Village</h1><span id="mode" class="badge">…</span></div>
+        <div class="row stats"><span id="clock">day 1 06:00</span><span id="online">connecting…</span></div>
+        <div class="row me"><span>You are <b id="you">…</b></span><span id="score" title="friendship hearts · errands done">❤ 0 · ✔ 0</span></div>
       </header>
-      <section id="card" class="empty">Click a villager to see what they are thinking.</section>
-      <section id="chat" hidden>
-        <div id="chatlog"></div>
-        <form id="chatform"><input id="chatinput" maxlength="300" placeholder="Walk closer to talk…" disabled /><button disabled>Say</button></form>
+      <section class="box" id="errands-box">
+        <h2>Errands</h2>
+        <ul id="errands"><li class="empty">No errands yet. Click a villager and ask if they need help.</li></ul>
       </section>
-      <section><h2>Village log</h2><ol id="log"></ol></section>
+      <section id="card" class="box empty">Click a villager to meet them.</section>
+      <section id="chat" class="box" hidden>
+        <div id="chatlog"></div>
+        <form id="chatform"><input id="chatinput" maxlength="300" placeholder="Walk closer to talk…" autocomplete="off" disabled /><button disabled aria-label="Send">Send</button></form>
+      </section>
+      <section class="box grow"><h2>Village life</h2><ol id="log"></ol></section>
     </aside>
   </main>
   <script type="module" src="/game/main.ts"></script>

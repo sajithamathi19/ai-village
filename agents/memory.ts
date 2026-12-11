@@ -48,7 +48,7 @@ export class MemoryStream {
   /** the most important thing I know about someone other than `listener` (what gets passed on as gossip) */
   gossipFor(listener: string, self: string, sinceT = 0): Memory | undefined {
     return this.items
-      .filter((m) => m.t >= sinceT && m.importance >= 5 && !m.about.includes(listener) && m.about.some((a) => a !== self))
+      .filter((m) => m.news && m.t >= sinceT && m.importance >= 5 && !m.about.includes(listener) && m.about.some((a) => a !== self))
       .sort((a, b) => b.importance - a.importance || b.t - a.t)[0];
   }
 }

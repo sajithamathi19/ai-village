@@ -6,7 +6,7 @@ import { findPath, type Tile } from "./path";
 import { describeAction } from "./tools";
 import type { Action, Decision, Memory, Perception, ValidationContext, VillagerPublic } from "./types";
 import { TALK_RANGE } from "./validator";
-import { isBlocked, openPlaces, PLACE_BY_ID, PLACES, type PlaceId } from "./world";
+import { inside, isBlocked, OPEN_AIR, openPlaces, PLACE_BY_ID, PLACES, type PlaceId, spotsAt } from "./world";
 
 export type Brain = (v: VillagerPublic, p: Perception, memories: Memory[], ctx: ValidationContext) => Promise<Decision>;
 
@@ -29,6 +29,8 @@ export interface VillagerState {
   asleep: boolean;
   memory: MemoryStream;
   events: string[];
+  /** the tile this villager stands on at its current or next place (so villagers spread out) */
+  spot?: Tile;
   last?: Decision;
   /** a line to show in a speech bubble, and until when */
   say?: { text: string; until: number };
@@ -42,10 +44,26 @@ export interface SavedVillage {
   log: SimEvent[];
 }
 
+/** what the speaker says for the schedule's small-talk topics; model topics get a generic opener */
+const OPENERS: Record<string, string> = {
+  "the weather": "Lovely weather today, isn't it?", "what's for supper": "Any idea what's for supper tonight?",
+  "the market prices": "Have you seen the market prices lately?", "village news": "Heard any news around the village?",
+  "the harbour boats": "Did you see the boats come in?", "the festival": "Are you going to the festival?",
+};
+export const opener = (topic: string) => OPENERS[topic] ?? `Can we talk about ${topic}?`;
+
 /** what the listener says back in the speech bubble (the topic itself comes from the model or the mock) */
 const REACTIONS = ["Oh, really?", "Ha, so true!", "Mm-hm, go on.", "I heard that too!", "Is that so?", "You don't say!", "Tell me more."];
 
 const MAX_LOG = 1000, MAX_DECISIONS = 2000;   // a server village runs for weeks: keep memory bounded
+
+/** older saves nested gossip ("A told me: B told me: C told me: x"); keep the first and last link */
+function flattenChain(text: string): string {
+  const parts = text.split(/ told (?:me|[A-Z][a-z]+): /);
+  if (parts.length <= 2) return text;
+  const speaker = text.match(/^(.*?) told /)?.[1] ?? "Someone";
+  return `${speaker} passed on old news: ${parts.at(-1)}`;
+}
 
 export interface SimEvent { t: number; kind: "decision" | "arrive" | "talk" | "gossip" | "player"; text: string; ids: string[] }
 
@@ -128,8 +146,10 @@ export class Village {
     if (s.target && s.path.length === 0) {
       s.place = s.target;
       s.target = null;
-      s.doing = `at the ${PLACE_BY_ID[s.place].label.toLowerCase()}`;
-      this.emit({ kind: "arrive", text: `${s.v.name} arrived at the ${PLACE_BY_ID[s.place].label}`, ids: this.atPlace(s.place) });
+      const home = s.place === s.v.home;
+      s.doing = home ? "at home" : `at the ${PLACE_BY_ID[s.place].label.toLowerCase()}`;
+      this.emit({ kind: "arrive", text: home ? `${s.v.name} went home` : `${s.v.name} arrived at the ${PLACE_BY_ID[s.place].label}`,
+                  ids: this.atPlace(s.place) });
     }
   }
 
@@ -139,11 +159,25 @@ export class Village {
     if (s.asleep || s.pending || s.path.length || !s.place || this.t >= s.busyUntil || s.doing.startsWith("talking")) return;
     const h = hash(`${s.v.id}:${this.t}`);
     if (h % 6) return;                                       // about one step every six game minutes
-    const door = PLACE_BY_ID[s.place].door;
+    const place = PLACE_BY_ID[s.place];
+    const home = s.spot ?? place.door;
+    const taken = new Set(this.villagers.filter((o) => o !== s).map((o) => `${o.pos.x},${o.pos.y}`));
     const steps = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1]]
       .map(([dx, dy]) => ({ x: s.pos.x + dx, y: s.pos.y + dy }))
-      .filter((n) => !isBlocked(n.x, n.y) && this.distance(n, door) <= 2);
+      .filter((n) => !isBlocked(n.x, n.y) && !taken.has(`${n.x},${n.y}`) &&
+                     (OPEN_AIR.has(place.id) ? inside(place, n.x, n.y) : this.distance(n, home) <= 1));
     if (steps.length) s.pos = steps[(h >>> 3) % steps.length];
+  }
+
+  /** the least crowded spot at a place (ties broken per villager, so friends don't pile onto one tile) */
+  private freeSpot(s: VillagerState, place: PlaceId): Tile {
+    const spots = spotsAt(place);
+    if (!spots.length) return PLACE_BY_ID[place].door;
+    const claimed = (t: Tile) => this.villagers.filter((o) => o !== s && o.spot && o.spot.x === t.x && o.spot.y === t.y &&
+                                                           (o.place === place || o.target === place)).length;
+    const offset = hash(s.v.id) % spots.length;
+    return [...spots.keys()].map((i) => spots[(i + offset) % spots.length])
+      .reduce((best, t) => (claimed(t) < claimed(best) ? t : best));
   }
 
   private atPlace(place: PlaceId) {
@@ -171,8 +205,8 @@ export class Village {
     s.doing = describeAction(a, this.nameOf);
     switch (a.type) {
       case "move_to": {
-        const door = PLACE_BY_ID[a.place].door;
-        s.path = findPath(s.pos, door);
+        s.spot = this.freeSpot(s, a.place);
+        s.path = findPath(s.pos, s.spot);
         s.target = a.place;
         s.place = null;
         s.busyUntil = this.t + Math.ceil(s.path.length / TILES_PER_MINUTE);
@@ -202,25 +236,31 @@ export class Village {
       s.busyUntil = Math.max(s.busyUntil, this.t + TALK_MINUTES);
       s.doing = `talking with ${(s === a ? b : a).v.name}`;
     }
-    a.say = { text: lines?.a ?? topic, until: this.t + TALK_MINUTES };
+    a.say = { text: lines?.a ?? opener(topic), until: this.t + TALK_MINUTES };
     b.say = { text: lines?.b ?? REACTIONS[[...topic].reduce((h, c) => h + c.charCodeAt(0), 0) % REACTIONS.length], until: this.t + TALK_MINUTES };
     this.remember(a.v.id, { text: `I talked with ${b.v.name} about ${topic}`, importance: 4, about: [b.v.id] });
     this.remember(b.v.id, { text: `${a.v.name} talked to me about ${topic}`, importance: 4, about: [a.v.id] });
     this.emit({ kind: "talk", text: `${a.v.name} talked with ${b.v.name} about ${topic}`, ids: [a.v.id, b.v.id] });
 
-    const news = a.memory.gossipFor(b.v.id, a.v.id);
-    if (news && !b.memory.items.some((m) => m.text.endsWith(news.text))) {
-      const text = `${a.v.name} told me: ${news.text}`;
-      this.remember(b.v.id, { text, importance: Math.max(4, news.importance - 1), about: [...new Set([...news.about, a.v.id])] });
-      this.emit({ kind: "gossip", text: `${a.v.name} told ${b.v.name}: ${news.text}`, ids: [a.v.id, b.v.id] });
+    const heard = a.memory.gossipFor(b.v.id, a.v.id);
+    const news = heard?.news;
+    if (heard && news && !b.memory.items.some((m) => m.news?.text === news.text)) {
+      const via = news.origin === a.v.name ? "" : ` (from ${news.origin})`;
+      this.remember(b.v.id, { text: `${a.v.name} told me${via}: ${news.text}`, importance: Math.max(4, heard.importance - 1),
+                              about: [...new Set([...heard.about, a.v.id])], news });
+      this.emit({ kind: "gossip", text: `${a.v.name} passed on news to ${b.v.name}${via}: "${news.text}"`, ids: [a.v.id, b.v.id] });
     }
   }
 
   /** A player tells a villager something. It is important to them, so it becomes gossip. */
   playerTells(id: string, message: string, who = "The visitor") {
     const s = this.byId[id];
-    this.remember(id, { text: `${who} told me: ${message.slice(0, 200)}`, importance: 7, about: ["player"] });
-    this.emit({ kind: "player", text: `${who} told ${s.v.name}: ${message.slice(0, 200)}`, ids: [id] });
+    const text = message.slice(0, 200);
+    // statements are news that can spread; questions and greetings are just remembered
+    const isNews = !/\?\s*$/.test(text) && text.split(/\s+/).length >= 4;
+    this.remember(id, { text: `${who} ${isNews ? "told" : "asked"} me: ${text}`, importance: isNews ? 7 : 4, about: ["player"],
+                        news: isNews ? { text, origin: who } : undefined });
+    this.emit({ kind: "player", text: `${who} ${isNews ? "told" : "asked"} ${s.v.name}: ${text}`, ids: [id] });
   }
 
   save(): SavedVillage {
@@ -235,13 +275,13 @@ export class Village {
   static restore(roster: VillagerPublic[], brain: Brain, saved: SavedVillage): Village {
     const village = new Village(roster, brain);
     village.t = saved.t;
-    village.log = saved.log;
+    village.log = saved.log.map((e) => ({ ...e, text: flattenChain(e.text) }));
     for (const sv of saved.villagers) {
       const s = village.byId[sv.id];
       if (!s) continue;
       const { id: _, memories, ...rest } = sv;
       Object.assign(s, rest, { pending: false });
-      for (const m of memories) s.memory.items.push(m);
+      for (const m of memories) s.memory.items.push({ ...m, text: flattenChain(m.text) });
     }
     return village;
   }

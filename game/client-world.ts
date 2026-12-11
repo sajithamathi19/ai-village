@@ -5,6 +5,7 @@ import { TALK_RANGE } from "../agents/validator";
 
 type Welcome = Extract<ServerMessage, { type: "welcome" }>;
 type Tick = Omit<Extract<ServerMessage, { type: "tick" }>, "type">;
+export type ProfileView = Omit<Extract<ServerMessage, { type: "profile" }>, "type">;
 export type RosterEntry = Welcome["roster"][number];
 
 export interface ViewVillager extends RosterEntry {
@@ -21,6 +22,8 @@ export class ClientWorld {
   villagers: ViewVillager[];
   others: Tick["players"] = [];
   me: { id: string; name: string; x: number; y: number };
+  profile: ProfileView = { name: "", hearts: {}, done: 0, errands: [] };
+  selected: string | null = null;
   private byId: Record<string, ViewVillager>;
   private resync = false;
 
@@ -55,6 +58,10 @@ export class ClientWorld {
 
   /** the server rejected a move: take its position on the next tick */
   moveRejected() { this.resync = true; }
+
+  /** villagers this player is carrying a message to */
+  get recipients() { return new Set(this.profile.errands.filter((e) => e.status === "open").map((e) => e.to)); }
+  hearts(id: string) { return this.profile.hearts[id] ?? 0; }
 
   near(id: string) {
     const v = this.byId[id];

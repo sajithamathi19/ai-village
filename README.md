@@ -8,11 +8,17 @@ were fetched, cleaned and preprocessed. A Gemini model makes the villager's choi
 that the world validates. Villagers remember what players tell them, gossip about it to each other, and
 talk with you in character, so what one player says can reach the next player who visits.
 
+**The game:** villagers ask you for small errands that fit their jobs ("could you ask Bikram the trader for
+a sack of flour? I need it before 10:10"). Walk over and deliver the message before the deadline to earn
+friendship hearts with both villagers. The village remembers you across visits (a private token in your
+browser): your name, hearts and open errands are saved, and villagers you have helped treat you as a friend.
+Errands are rules, not model output, so the game works the same with or without Gemini.
+
 ![AI Village](docs/screenshot.png)
 
-*Two players in the same village (white star = you, blue = another player). Mock mode shown (badge top
-right): the game runs with no API key, and every decision is labelled with where it came from:
-`schedule`, `mock`, `scripted` fallback, or the Gemini model that answered.*
+*An errand just delivered: Luna the baker asked for flour, Bikram the trader got the message, and both
+hearts went up. Mock mode shown (badge top right): the game runs with no API key, and every reply is labelled
+with where it came from: `errand`, `schedule`, `mock`, `scripted` fallback, or the Gemini model that answered.*
 
 ## Results (free Gemini key, measured by `eval/run_eval.ts`; full tables in [eval/REPORT.md](eval/REPORT.md))
 
@@ -114,9 +120,9 @@ npm run dev                       # http://localhost:5173: the Worker + Durable 
 # real Gemini: put GEMINI_API_KEY in .env (see .env.example), then
 npm run dev -- --var MOCK_AI:0    # open two browser windows to see the shared village
 
-npm test                          # 53 unit tests: agents, server (fake fetch), shared village (fake sockets)
+npm test                          # 64 unit tests: agents, errands, server (fake fetch), shared village (fake sockets)
 .venv/bin/python -m pytest tests  # 19 Python tests: pipeline, art
-npm run test:e2e                  # 8 end-to-end tests in real Chrome against the real Worker + SQLite
+npm run test:e2e                  # 9 end-to-end tests in real Chrome against the real Worker + SQLite
 npm run eval:offline              # router / memory / gossip metrics, no API calls
 npm run eval && npm run report    # full eval on the key (~300 throttled calls), writes eval/REPORT.md
 ```

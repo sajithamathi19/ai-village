@@ -4,9 +4,12 @@
 //
 // Protocol (JSON over WebSocket)
 //   client -> server  {type:"move", x, y} | {type:"talk", villagerId, message} | {type:"inspect", villagerId}
-//   server -> client  welcome | tick | reply | card | error   (see the ServerMessage type)
+//                     | {type:"errand", villagerId}  (ask for an errand) | {type:"deliver", villagerId}
+//   server -> client  welcome | tick | reply | card | profile | toast | error   (see the ServerMessage type)
+// A player who connects with the same ?token= keeps their name, hearts and open errands across visits.
 import villagers from "../data/curated/villagers.json";
 import { decide } from "../agents/agent";
+import { accept, deliver, expire, heartsOf, newProfile, offerFrom, type Profile, relationship } from "../agents/errands";
 import type { Persona } from "../agents/prompt";
 import { route } from "../agents/router";
 import { scriptedAction } from "../agents/schedule";
@@ -23,15 +26,23 @@ export interface Store {
   load(): Promise<SavedVillage | null>;
   save(v: SavedVillage): Promise<void>;
   logChat(row: { t: number; player: string; villager: string; message: string; reply: string; source: string }): Promise<void>;
+  /** returning players (synchronous so no socket message can arrive before the profile is loaded) */
+  loadProfile(token: string): Profile | null;
+  saveProfile(token: string, p: Profile): void;
 }
 
-interface Player { id: string; name: string; pos: { x: number; y: number }; socket: Socket; talks: number[]; moves: number[] }
+interface Player { id: string; name: string; pos: { x: number; y: number }; socket: Socket; talks: number[]; moves: number[];
+                   token: string | null; profile: Profile }
+
+export const validToken = (t: string | null | undefined): t is string => typeof t === "string" && /^[A-Za-z0-9_-]{16,64}$/.test(t);
 
 export type ServerMessage =
   | { type: "welcome"; build: string; you: { id: string; name: string; x: number; y: number }; roster: ReturnType<typeof handleRoster>; mode: string; tick: Tick }
   | ({ type: "tick" } & Tick)
   | { type: "reply"; villagerId: string; reply: string; source: string }
   | { type: "card"; villagerId: string; doing: string; memories: { t: number; text: string }[]; last: Pick<Decision, "source" | "fallback" | "validFirstTry" | "attempts"> & { budget?: string } | null }
+  | { type: "profile"; name: string; hearts: Record<string, number>; done: number; errands: Profile["errands"] }
+  | { type: "toast"; text: string }
   | { type: "error"; message: string };
 
 interface Tick {
@@ -77,7 +88,7 @@ export class VillageServer {
 
   get active() { return this.players.size > 0; }
 
-  connect(socket: Socket): string | null {
+  connect(socket: Socket, token?: string | null): string | null {
     if (this.players.size >= MAX_PLAYERS) {
       socket.send(JSON.stringify({ type: "error", message: "The village is full right now. Try again soon." }));
       socket.close(1013, "full");
@@ -85,11 +96,16 @@ export class VillageServer {
     }
     const n = this.seq++;
     const id = `p${n}-${Math.floor(this.now() % 1e6).toString(36)}`;
-    const name = `${ADJECTIVES[n % ADJECTIVES.length]} ${NOUNS[Math.floor(n / ADJECTIVES.length) % NOUNS.length]}`;
-    const p: Player = { id, name, pos: { ...SPAWN }, socket, talks: [], moves: [] };
+    const tok = validToken(token) ? token : null;
+    const saved = tok ? this.store.loadProfile(tok) : null;
+    const profile = saved ?? newProfile(`${ADJECTIVES[n % ADJECTIVES.length]} ${NOUNS[Math.floor(n / ADJECTIVES.length) % NOUNS.length]}`);
+    const p: Player = { id, name: profile.name, pos: { ...SPAWN }, socket, talks: [], moves: [], token: tok, profile };
     this.players.set(id, p);
-    this.send(p, { type: "welcome", build: BUILD, you: { id, name, ...p.pos }, roster: handleRoster(), mode: this.env.mock ? "mock" : "live",
+    this.send(p, { type: "welcome", build: BUILD, you: { id, name: p.name, ...p.pos }, roster: handleRoster(), mode: this.env.mock ? "mock" : "live",
                    tick: this.snapshot(this.village.log.slice(-14)) });
+    this.sendProfile(p);
+    if (saved) this.send(p, { type: "toast", text: `Welcome back, ${p.name}!` });
+    else this.send(p, { type: "toast", text: "Click a villager and ask if they need help with anything." });
     return id;
   }
 
@@ -106,6 +122,8 @@ export class VillageServer {
     if (m?.type === "move") return this.move(p, Number(m.x), Number(m.y));
     if (m?.type === "inspect") return this.inspect(p, String(m.villagerId));
     if (m?.type === "talk") return this.talk(p, String(m.villagerId), String(m.message ?? ""));
+    if (m?.type === "errand") return this.askErrand(p, String(m.villagerId));
+    if (m?.type === "deliver") return this.deliver(p, String(m.villagerId));
     this.send(p, { type: "error", message: "unknown message type" });
   }
 
@@ -115,6 +133,12 @@ export class VillageServer {
     const events = this.village.log.slice(this.sentEvents);
     this.sentEvents = this.village.log.length;
     this.broadcast({ type: "tick", ...this.snapshot(events) });
+    for (const p of this.players.values()) {
+      const late = expire(p.profile, this.village.t);
+      if (!late.length) continue;
+      for (const e of late) this.send(p, { type: "toast", text: `Too late: ${this.village.get(e.from).v.name} stopped waiting for ${e.item}.` });
+      this.saveProfile(p);
+    }
     if (this.village.t - this.lastSaveT >= SAVE_EVERY_MINUTES) await this.persist();
   }
 
@@ -163,11 +187,62 @@ export class VillageServer {
 
     this.village.playerTells(villagerId, text, p.name);
     const memories = s.memory.retrieve(this.village.t, text);
-    const r = await handleTalk({ villagerId, message: text, memories, perception: this.village.perception(s) }, "all", this.env);
+    const friendship = relationship(p.profile, villagerId);
+    const r = await handleTalk({ villagerId, message: text, memories, perception: this.village.perception(s), friendship }, "all", this.env);
+    // the offline replies can't read the friendship line, so friends at least get greeted by name
+    if ((r.source === "mock" || r.source === "scripted") && heartsOf(p.profile, villagerId) >= 2) r.reply = `Good to see you, ${p.name}! ${r.reply}`;
     s.say = { text: r.reply, until: this.village.t + 20 };
     this.village.remember(villagerId, { text: `I told ${p.name}: ${r.reply.slice(0, 160)}`, importance: 3, about: ["player"] });
     this.send(p, { type: "reply", villagerId, reply: r.reply, source: r.source });
     await this.store.logChat({ t: this.village.t, player: p.name, villager: villagerId, message: text, reply: r.reply, source: r.source });
+  }
+
+  // ── errands and friendship (agents/errands.ts has the rules) ─────────────────────────────────────────
+  private near(p: Player, villagerId: string) {
+    const s = this.village.get(villagerId);
+    if (!s) { this.send(p, { type: "error", message: "unknown villager" }); return null; }
+    if (this.village.distance(s.pos, p.pos) > TALK_RANGE) { this.send(p, { type: "error", message: `walk closer to ${s.v.name}` }); return null; }
+    return s;
+  }
+
+  private askErrand(p: Player, villagerId: string) {
+    const s = this.near(p, villagerId);
+    if (!s) return;
+    if (s.asleep) return this.send(p, { type: "toast", text: `${s.v.name} is asleep. Come back in the morning.` });
+    const offer = offerFrom(p.profile, s.v, this.village.villagers.map((x) => x.v), this.village.t);
+    if (!offer) return this.send(p, { type: "toast", text: `${s.v.name}: "Nothing today, thank you! Maybe tomorrow."` });
+    const e = accept(p.profile, offer, this.village.t);
+    s.say = { text: e.ask, until: this.village.t + 25 };
+    this.village.remember(villagerId, { text: `I asked ${p.name} to fetch ${e.item} from ${this.village.get(e.to).v.name}.`, importance: 5, about: ["player", e.to] });
+    this.send(p, { type: "reply", villagerId, reply: e.ask, source: "errand" });
+    this.saveProfile(p);
+  }
+
+  private deliver(p: Player, villagerId: string) {
+    const s = this.near(p, villagerId);
+    if (!s) return;
+    const e = p.profile.errands.find((x) => x.to === villagerId && x.status === "open");
+    if (!e) return this.send(p, { type: "toast", text: `You have no message for ${s.v.name}.` });
+    const r = deliver(p.profile, e.id, villagerId, this.village.t);
+    if (!r.ok) { this.send(p, { type: "toast", text: r.error }); this.sendProfile(p); this.saveProfile(p); return; }
+    const giver = this.village.get(e.from).v.name;
+    const thanks = `Of course! Tell ${giver} I'll send ${e.item} right away. Thank you, ${p.name}!`;
+    s.say = { text: thanks, until: this.village.t + 20 };
+    this.village.remember(villagerId, { text: `${p.name} brought me a request from ${giver} for ${e.item}.`, importance: 5, about: ["player", e.from] });
+    this.village.remember(e.from, { text: `${p.name} delivered my request for ${e.item} to ${s.v.name}. Very kind.`, importance: 6, about: ["player", villagerId] });
+    this.send(p, { type: "reply", villagerId, reply: thanks, source: "errand" });
+    this.send(p, { type: "toast", text: `Errand done! ❤ ${giver} ${r.hearts.from}/5 · ❤ ${s.v.name} ${r.hearts.to}/5` });
+    this.saveProfile(p);
+  }
+
+  private saveProfile(p: Player) {
+    this.sendProfile(p);
+    if (p.token) this.store.saveProfile(p.token, p.profile);
+  }
+
+  private sendProfile(p: Player) {
+    const { name, hearts, done, errands } = p.profile;
+    this.send(p, { type: "profile", name, hearts, done, errands });
   }
 
   // ── output ───────────────────────────────────────────────────────────────────────────────────────────

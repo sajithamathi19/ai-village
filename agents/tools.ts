@@ -1,6 +1,6 @@
 // Tool declarations in Gemini's function-calling format, and parsing of the model's tool call into an Action.
 import type { Action } from "./types";
-import { PLACE_IDS, type PlaceId } from "./world";
+import { PLACE_BY_ID, PLACE_IDS, type PlaceId } from "./world";
 
 export function toolDeclarations(villagerNames: string[]) {
   return [{
@@ -68,7 +68,7 @@ export function parseToolCall(call: { name?: string; args?: Record<string, unkno
 
 export function describeAction(a: Action, nameOf: (id: string) => string = (x) => x): string {
   switch (a.type) {
-    case "move_to": return `heading to the ${a.place.replace("_", " ")}`;
+    case "move_to": return a.place.startsWith("house") ? "heading home" : `heading to the ${PLACE_BY_ID[a.place]?.label.toLowerCase() ?? a.place}`;
     case "talk_to": return `talking with ${nameOf(a.villager)}`;
     case "do_activity": return a.activity;
     case "rest": return "resting";

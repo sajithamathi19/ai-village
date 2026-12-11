@@ -32,6 +32,7 @@ function sqlStore(sql: SqlStorage): Store {
   sql.exec(`CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL)`);
   sql.exec(`CREATE TABLE IF NOT EXISTS chats (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, t INTEGER,
             player TEXT, villager TEXT, message TEXT, reply TEXT, source TEXT)`);
+  sql.exec(`CREATE TABLE IF NOT EXISTS players (token TEXT PRIMARY KEY, profile TEXT NOT NULL, seen TEXT NOT NULL)`);
   return {
     async load() {
       const row = sql.exec<{ value: string }>(`SELECT value FROM kv WHERE key = 'village'`).toArray()[0];
@@ -44,6 +45,14 @@ function sqlStore(sql: SqlStorage): Store {
       sql.exec(`INSERT INTO chats (at, t, player, villager, message, reply, source) VALUES (?, ?, ?, ?, ?, ?, ?)`,
                new Date().toISOString(), r.t, r.player, r.villager, r.message, r.reply, r.source);
       sql.exec(`DELETE FROM chats WHERE id <= (SELECT MAX(id) FROM chats) - 5000`);   // keep the newest 5,000
+    },
+    loadProfile(token) {
+      const row = sql.exec<{ profile: string }>(`SELECT profile FROM players WHERE token = ?`, token).toArray()[0];
+      return row ? JSON.parse(row.profile) : null;
+    },
+    saveProfile(token, p) {
+      sql.exec(`INSERT INTO players (token, profile, seen) VALUES (?, ?, ?) ON CONFLICT(token) DO UPDATE SET profile = excluded.profile, seen = excluded.seen`,
+               token, JSON.stringify(p), new Date().toISOString());
     },
   };
 }
@@ -75,7 +84,7 @@ export class VillageDO extends DurableObject<Env> {
     if (req.headers.get("upgrade") !== "websocket") return new Response("expected a WebSocket", { status: 426 });
     const [client, socket] = Object.values(new WebSocketPair());
     socket.accept();
-    const id = this.server.connect(socket);
+    const id = this.server.connect(socket, new URL(req.url).searchParams.get("token"));
     if (id) {
       socket.addEventListener("message", (e) => { void this.server.message(id, String(e.data)); });
       const leave = () => { void this.server.disconnect(id).then(() => this.stopIfEmpty()); };

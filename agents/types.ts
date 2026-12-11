@@ -36,6 +36,8 @@ export interface Memory {
   importance: number;
   /** villager ids or "player" this memory is about */
   about: string[];
+  /** set when this memory is a piece of news that can be passed on: the news itself and who started it */
+  news?: { text: string; origin: string };
 }
 
 export interface Decision {

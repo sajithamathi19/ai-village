@@ -38,7 +38,7 @@ test("chat is locked until you walk over, then the villager answers", async ({ p
   await page.fill("#chatinput", "What are you up to today?");
   await page.press("#chatinput", "Enter");
   await expect(page.locator("#chatlog p").last()).toContainText("mock", { timeout: 15_000 });
-  await expect(page.locator("#card")).toContainText(/told me: What are you up to today\?/, { timeout: 10_000 });
+  await expect(page.locator("#card")).toContainText(/asked me: What are you up to today\?/, { timeout: 10_000 });
 });
 
 test("what one player says shows up in the other player's village log", async ({ browser }) => {
@@ -88,4 +88,23 @@ test("the server rejects a teleport and the client snaps back", async ({ page })
   });
   await expect.poll(() => page.evaluate(() => { const m = (window as any).__aiv.world().me; return [m.x, m.y]; }), { timeout: 5_000 })
     .toEqual([before.x, before.y]);
+});
+
+test("errand loop: ask the baker, deliver to the right villager, earn hearts that survive a reload", async ({ page }) => {
+  await open(page);
+  await select(page, "v1");
+  await walkTo(page, "v1");
+  await page.locator('#card button[data-act="errand"]').click();
+  const errand = page.locator("#errands li[data-to]");
+  await expect(errand).toHaveCount(1, { timeout: 5_000 });
+  const to = (await errand.getAttribute("data-to"))!;
+  await errand.click();                                            // selects the recipient
+  await walkTo(page, to);
+  await page.locator('#card button[data-act="deliver"]').click();
+  await expect(page.locator("#score")).toHaveText("❤ 2 · ✔ 1", { timeout: 5_000 });
+  await expect(page.locator("#errands li[data-to]")).toHaveCount(0);
+  const name = await myName(page);
+  await page.reload();                                             // same browser token: same player
+  await expect(page.locator("#score")).toHaveText("❤ 2 · ✔ 1", { timeout: 15_000 });
+  await expect(page.locator("#you")).toHaveText(name);
 });

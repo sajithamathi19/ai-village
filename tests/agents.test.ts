@@ -11,7 +11,7 @@ import { route } from "../agents/router";
 import { parseToolCall } from "../agents/tools";
 import type { Perception, ValidationContext, VillagerPublic } from "../agents/types";
 import { validateAction } from "../agents/validator";
-import { isBlocked, isOpen, PLACE_BY_ID, PLACES } from "../agents/world";
+import { inside, isBlocked, isOpen, OPEN_AIR, PLACE_BY_ID, PLACES } from "../agents/world";
 
 const ROSTER = villagersJson as unknown as (VillagerPublic & Persona)[];
 const baker = ROSTER.find((v) => v.role === "baker")!;
@@ -204,7 +204,9 @@ describe("a lively village without the model", () => {
         expect(isBlocked(s.pos.x, s.pos.y)).toBe(false);
         if (!s.path.length && s.place && (s.pos.x !== before[j].x || s.pos.y !== before[j].y)) {
           moves++;
-          expect(village.distance(s.pos, PLACE_BY_ID[s.place].door)).toBeLessThanOrEqual(2);
+          const place = PLACE_BY_ID[s.place];
+          if (OPEN_AIR.has(place.id)) expect(inside(place, s.pos.x, s.pos.y)).toBe(true);
+          else expect(village.distance(s.pos, place.door)).toBeLessThanOrEqual(3);
         }
       });
     }
@@ -236,5 +238,43 @@ describe("pathfinding", () => {
       }
     }
     expect(checked).toBeGreaterThan(1000);
+  });
+});
+
+describe("readable gossip and an uncrowded village", () => {
+  const scripted: Brain = async (v, p, _m, c) => decide(v, p, c, async () => ({ action: scriptedAction(v, p), source: "scripted" }));
+
+  it("news spreads as one clean line that keeps who started it; questions don't spread", async () => {
+    const village = new Village(ROSTER, mockBrain);
+    village.playerTells("v1", "the bridge by the dock is closed for repairs", "Quiet Traveler");
+    village.playerTells("v2", "Is the clinic busy today?", "Quiet Traveler");
+    await village.run(2 * 1440);
+    const heard = village.villagers.flatMap((s) => s.memory.items).filter((m) => m.news?.text.includes("bridge"));
+    expect(heard.length).toBeGreaterThan(2);
+    expect(heard.every((m) => m.news!.origin === "Quiet Traveler")).toBe(true);
+    expect(heard.every((m) => (m.text.match(/told me/g) ?? []).length === 1)).toBe(true);   // never nested
+    expect(village.knows("clinic busy")).toEqual(["v2"]);                                 // the question stayed put
+  });
+
+  it("old saves with nested gossip are flattened on load", () => {
+    const fresh = new Village(ROSTER, scripted);
+    const saved = fresh.save();
+    saved.villagers[0].memories = [{ t: 1, importance: 5, about: [],
+      text: "Thalassa told me: Arin told me: Quiet Traveler told me: Good morning! Is the clinic busy today?" }];
+    const v = Village.restore(ROSTER, scripted, saved);
+    expect(v.villagers[0].memory.items[0].text).toBe("Thalassa passed on old news: Good morning! Is the clinic busy today?");
+  });
+
+  it("villagers at the same place stand on different tiles", async () => {
+    const village = new Village(ROSTER, scripted);
+    let worst = 0;
+    for (let i = 0; i < 18 * 60; i++) {
+      await Promise.all(village.tick());
+      const settled = village.villagers.filter((s) => !s.path.length && s.place);
+      const tiles = new Map<string, number>();
+      for (const s of settled) tiles.set(`${s.pos.x},${s.pos.y}`, (tiles.get(`${s.pos.x},${s.pos.y}`) ?? 0) + 1);
+      worst = Math.max(worst, ...tiles.values(), 0);
+    }
+    expect(worst).toBe(1);   // nobody ever stands on the same tile as someone else
   });
 });
