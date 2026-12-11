@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node server/dev.mjs",
+    "dev": "tsx server/dev.ts",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
@@ -13,6 +13,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "playwright-core": "^1.66.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
