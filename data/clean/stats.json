@@ -1,0 +1,50 @@
+{
+  "characters": {
+    "raw_rows": 1723,
+    "parsed_rows": 1723,
+    "characters": 101,
+    "qa_pairs": 1697,
+    "dropped": {
+      "duplicate Q&A": 1,
+      "answer under 3 words": 25
+    },
+    "raw_emotion_labels": 258,
+    "canonical_labels": 190,
+    "rows_with_emotion": 1565,
+    "rows_with_trait_label": 158,
+    "emotion_classes": {
+      "joy": 436,
+      "neutral": 412,
+      "anticipation": 218,
+      "sadness": 181,
+      "fear": 125,
+      "disgust": 117,
+      "trust": 115,
+      "anger": 68,
+      "surprise": 51
+    }
+  },
+  "dialogues": {
+    "raw_dialogues": 1689,
+    "npc_lines": 13063,
+    "characters_with_lines": 98,
+    "dropped": {
+      "character not linked": 53,
+      "unsafe text": 20,
+      "line under 3 words": 2,
+      "duplicate line": 3
+    }
+  },
+  "persona_facts": {
+    "raw_conversations": 8938,
+    "facts_extracted": 80247,
+    "unique_facts": 4713,
+    "contractions_restored": 3105,
+    "dropped": {
+      "fact under 3 words": 96,
+      "unsafe text": 12,
+      "duplicate fact": 75534
+    },
+    "conversations_with_placeholder_names": 2255
+  }
+}

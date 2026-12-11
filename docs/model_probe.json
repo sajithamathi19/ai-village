@@ -1,0 +1,110 @@
+{
+  "gemini-4-neon": [
+    {
+      "ok": false,
+      "error": "HTTP 429 RESOURCE_EXHAUSTED: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, h",
+      "s": 0.4077000617980957
+    },
+    {
+      "ok": false,
+      "error": "HTTP 429 RESOURCE_EXHAUSTED: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, h",
+      "s": 0.3994288444519043
+    },
+    {
+      "ok": false,
+      "error": "HTTP 429 RESOURCE_EXHAUSTED: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, h",
+      "s": 0.44559788703918457
+    }
+  ],
+  "gemini-4-hydrogen": [
+    {
+      "ok": false,
+      "error": "HTTP 503 UNAVAILABLE: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+      "s": 1.689413070678711
+    },
+    {
+      "ok": false,
+      "error": "HTTP 503 UNAVAILABLE: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+      "s": 5.209733009338379
+    },
+    {
+      "ok": false,
+      "error": "HTTP 503 UNAVAILABLE: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+      "s": 1.6481969356536865
+    }
+  ],
+  "gemini-4-argon": [
+    {
+      "ok": false,
+      "error": "HTTP 404 NOT_FOUND: This model models/gemini-4-argon is no longer available to new users. Please update your code to use models/gemini-4-carbon for the latest features and improvements. We recommend you to use the Intera",
+      "s": 0.17873001098632812
+    },
+    {
+      "ok": false,
+      "error": "HTTP 404 NOT_FOUND: This model models/gemini-4-argon is no longer available to new users. Please update your code to use models/gemini-4-carbon for the latest features and improvements. We recommend you to use the Intera",
+      "s": 0.33300089836120605
+    },
+    {
+      "ok": false,
+      "error": "HTTP 404 NOT_FOUND: This model models/gemini-4-argon is no longer available to new users. Please update your code to use models/gemini-4-carbon for the latest features and improvements. We recommend you to use the Intera",
+      "s": 0.2266101837158203
+    }
+  ],
+  "gemini-4-carbon": [
+    {
+      "ok": false,
+      "error": "HTTP 429 RESOURCE_EXHAUSTED: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, h",
+      "s": 1.388338327407837
+    },
+    {
+      "ok": false,
+      "error": "HTTP 429 RESOURCE_EXHAUSTED: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, h",
+      "s": 0.36789989471435547
+    },
+    {
+      "ok": false,
+      "error": "HTTP 429 RESOURCE_EXHAUSTED: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, h",
+      "s": 0.6205189228057861
+    }
+  ],
+  "gemini-flash-latest": [
+    {
+      "ok": false,
+      "error": "HTTP 503 UNAVAILABLE: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+      "s": 3.2724058628082275
+    },
+    {
+      "ok": false,
+      "error": "HTTP 503 UNAVAILABLE: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+      "s": 1.84263277053833
+    },
+    {
+      "ok": false,
+      "error": "HTTP 503 UNAVAILABLE: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+      "s": 1.2465782165527344
+    }
+  ],
+  "gemini-flash-lite-latest": [
+    {
+      "ok": true,
+      "valid": true,
+      "s": 1.5457029342651367,
+      "call": "talk_to({\"villager\": \"Rowan\", \"topic\": \"asking about his boat after yesterday's storm\"})",
+      "tokens": 269
+    },
+    {
+      "ok": true,
+      "valid": true,
+      "s": 0.9491918087005615,
+      "call": "talk_to({\"villager\": \"Rowan\", \"topic\": \"checking in on Rowan after the storm damage to his boat\"})",
+      "tokens": 271
+    },
+    {
+      "ok": true,
+      "valid": true,
+      "s": 2.5061581134796143,
+      "call": "talk_to({\"topic\": \"checking in on his boat and the storm damage\", \"villager\": \"Rowan\"})",
+      "tokens": 269
+    }
+  ]
+}

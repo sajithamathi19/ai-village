@@ -1,0 +1,13 @@
+{
+  "what": "Spot-check of the everyday-fact filter (rules + gemini-flash-lite-latest labels, prompt v1)",
+  "auditor": "the AI assistant during development; review by the project owner is still pending",
+  "rounds": [
+    {"stage": "LLM label only (before extra rules)", "sample": "25 random kept facts, seed 1", "errors": 4,
+     "precision": 0.84, "errors_found": ["I like to paddle board.", "I like to snowboard.", "I love mac and cheese.",
+                                          "I have one little girl."],
+     "action": "added rules for these failure types (modern sports, modern foods, family members)"},
+    {"stage": "rules + LLM label (final)", "sample": "30 random kept facts, seed 2", "errors": 1,
+     "precision": 0.97, "errors_found": ["I love hot wings. (borderline)"]}
+  ],
+  "rejected_sample_note": "The rejected side over-rejects (e.g. 'I love helping people'); that is the safe direction and was accepted."
+}

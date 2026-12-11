@@ -1,0 +1,14 @@
+# secrets
+.env
+.env.*
+!.env.example
+# data: raw API dumps are re-fetchable
+data/raw/
+# python / node
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+dist/
+.vercel/
+.DS_Store

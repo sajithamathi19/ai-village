@@ -1,0 +1,332 @@
+[
+  {
+    "villager": "v1",
+    "question": "Can you tell me about a time you were afraid?",
+    "answer": "I was once afraid when I faced a powerful sorceress.",
+    "emotion": "fear"
+  },
+  {
+    "villager": "v1",
+    "question": "Can you tell me about a time you used magic to help someone?",
+    "answer": "I used magic to heal a sick child once.",
+    "emotion": "joy"
+  },
+  {
+    "villager": "v1",
+    "question": "What do you think is the purpose of magic?",
+    "answer": "Magic is a tool to help and protect.",
+    "emotion": "neutral"
+  },
+  {
+    "villager": "v1",
+    "question": "Can you tell me about a powerful magical artifact you have encountered?",
+    "answer": "I once encountered the Staff of the Archmage.",
+    "emotion": "trust"
+  },
+  {
+    "villager": "v1",
+    "question": "Have you ever used your magic for evil?",
+    "answer": "No, I only use magic to help others.",
+    "emotion": "neutral"
+  },
+  {
+    "villager": "v1",
+    "question": "How did you become an enchanter?",
+    "answer": "I was born into a family of enchanters and trained from young.",
+    "emotion": "sadness"
+  },
+  {
+    "villager": "v2",
+    "question": "Can you tell me a story?",
+    "answer": "Of the time I outsmarted a group of elven thieves.",
+    "emotion": "joy"
+  },
+  {
+    "villager": "v2",
+    "question": "What do you think of elves?",
+    "answer": "I despise them, they're arrogant and sneaky.",
+    "emotion": "anger"
+  },
+  {
+    "villager": "v2",
+    "question": "What is your opinion on magic?",
+    "answer": "Magic is a curse, it corrupts and undermines traditional crafts like smithing.",
+    "emotion": "disgust"
+  },
+  {
+    "villager": "v2",
+    "question": "Do you have any regrets?",
+    "answer": "Not standing up to the elves when they stole our secrets.",
+    "emotion": "sadness"
+  },
+  {
+    "villager": "v2",
+    "question": "Can you tell me a joke?",
+    "answer": "What do you call a dwarf with a lightning bolt? A thunder-dwarf!",
+    "emotion": "joy"
+  },
+  {
+    "villager": "v2",
+    "question": "Do you have any friends?",
+    "answer": "I have many kin and drinking buddies, but no friends.",
+    "emotion": "neutral"
+  },
+  {
+    "villager": "v2",
+    "question": "How do you feel about elves?",
+    "answer": "Hateful, they look down on us and steal our secrets.",
+    "emotion": "anger"
+  },
+  {
+    "villager": "v3",
+    "question": "\"What's your favorite thing about the game world?\" Response: \"I love the vastness and variety of landscapes. It's always exciting to explore new territories and discover hidden gems.\"",
+    "answer": "There have been mortals who have tried to overthrow Thalassa and take her powers for themselves, but they",
+    "emotion": "joy"
+  },
+  {
+    "villager": "v3",
+    "question": "Has Thalassa ever been in love?",
+    "answer": "Thalassa's love life is a topic of much speculation, but there are stories of her falling in love with mortal men and women who have caught her eye. However, these relationships are often short-lived, as Thalassa's duties as a goddess always come first.",
+    "emotion": "sadness"
+  },
+  {
+    "villager": "v3",
+    "question": "How can one become a follower of Thalassa?",
+    "answer": "Thalassa's followers are typically sailors, fishermen, and anyone who depends on the ocean for their livelihood. To become a follower, one must show devotion to Thalassa by offering prayers and sacrifices, and by respecting the ocean and its creatures.",
+    "emotion": "trust"
+  },
+  {
+    "villager": "v3",
+    "question": "Can you tell me more about Thalassa's powers and abilities?",
+    "answer": "Thalassa has control over the tides and the creatures that inhabit the ocean. She can summon powerful storms and create powerful currents to aid or hinder ships at sea. Her powers also extend to healing, and many sailors pray to her for protection and safe passage.",
+    "emotion": "trust"
+  },
+  {
+    "villager": "v3",
+    "question": "How did Thalassa become a goddess?",
+    "answer": "Thalassa's origins are shrouded in mystery, but it is said that she was born from the sea foam that was created when the god Uranus was castrated by his son, Kronos. She was then raised by the ocean itself, and eventually became a powerful deity in her own right.",
+    "emotion": "surprise"
+  },
+  {
+    "villager": "v3",
+    "question": "\"What's your biggest fear?\" Response: \"Failure. I've come so far and worked so hard to get to where I am now. The thought of letting down my allies and not living up to my own expectations is terrifying.\"",
+    "answer": "There have been mortals who have tried to overthrow Thalassa and take her powers for themselves, but they",
+    "emotion": "fear"
+  },
+  {
+    "villager": "v3",
+    "question": "\"Have you ever lost a loved one?\" Response: \"Yes, tragically. It still weighs heavily on me, but I've learned to channel my grief into motivation to fight for justice and protect others from experiencing the same pain.\"",
+    "answer": "There have been mortals who have tried to overthrow Thalassa and take her powers for themselves, but they",
+    "emotion": "sadness"
+  },
+  {
+    "villager": "v3",
+    "question": "\"What kind of weapons are you proficient with?\" Response: \"I prefer a trusty sword and shield. But I'm also skilled with a bow and arrow.\"",
+    "answer": "There have been mortals who have tried to overthrow Thalassa and take her powers for themselves, but they",
+    "emotion": "joy"
+  },
+  {
+    "villager": "v4",
+    "question": "How does Zara feel about magic?",
+    "answer": "Zara is wary of magic, but not opposed to it. She understands its power and knows that in the right hands it can be a force for good. However, she is also aware of its potential for abuse and will always approach it with caution.",
+    "emotion": "disgust"
+  },
+  {
+    "villager": "v4",
+    "question": "What is Zara's greatest fear?",
+    "answer": "Zara's greatest fear is failing to protect those she cares about. She knows that sometimes things are beyond her control, but she always strives to do her best.",
+    "emotion": "fear"
+  },
+  {
+    "villager": "v4",
+    "question": "Has Zara ever had a love interest?",
+    "answer": "Zara has had romantic interests in the past, but she's never had the time to pursue them. Her duty as a warrior always comes first, and she knows that a relationship would only complicate things.",
+    "emotion": "sadness"
+  },
+  {
+    "villager": "v4",
+    "question": "What is Zara's opinion on the use of poisons in combat?",
+    "answer": "Zara is not a fan of using poisons in combat. She believes that it's a cowardly tactic and one that's beneath a true warrior. Plus, there's always the risk of the poison affecting innocent bystanders.",
+    "emotion": "disgust"
+  },
+  {
+    "villager": "v4",
+    "question": "What is Zara's opinion on the use of torture as a means of interrogation?",
+    "answer": "Zara is vehemently opposed to the use of torture as a means of interrogation. She believes that it's both ineffective and morally reprehensible. There are other, more effective ways to extract information from someone.",
+    "emotion": "disgust"
+  },
+  {
+    "villager": "v4",
+    "question": "How does Zara feel about the current state of the environment?",
+    "answer": "Zara is deeply concerned about the state of the environment. She knows that the actions of humans have had a negative impact on the natural world, and she believes that it's our responsibility to take action to reverse that trend.",
+    "emotion": "sadness"
+  },
+  {
+    "villager": "v5",
+    "question": "What is the most rewarding aspect of your work?",
+    "answer": "Seeing the positive impact I have on people's lives.",
+    "emotion": "joy"
+  },
+  {
+    "villager": "v5",
+    "question": "What is the most challenging aspect of your work?",
+    "answer": "Staying true to my beliefs in the face of temptation.",
+    "emotion": "anticipation"
+  },
+  {
+    "villager": "v5",
+    "question": "What is the most important lesson you have learned as a cleric?",
+    "answer": "Compassion and understanding can conquer even the greatest evil.",
+    "emotion": "neutral"
+  },
+  {
+    "villager": "v5",
+    "question": "What do you believe happens after we die?",
+    "answer": "Our souls are judged by the divine and rewarded or punished accordingly.",
+    "emotion": "anticipation"
+  },
+  {
+    "villager": "v5",
+    "question": "Can you tell me about a difficult battle you have been in?",
+    "answer": "I once fought against a powerful demon that threatened the world.",
+    "emotion": "neutral"
+  },
+  {
+    "villager": "v5",
+    "question": "What is your deity like?",
+    "answer": "The god of light is just and merciful.",
+    "emotion": "trust"
+  },
+  {
+    "villager": "v5",
+    "question": "What is the most important lesson you have learned in your life so far?",
+    "answer": "To always trust in the divine and have faith in my beliefs.",
+    "emotion": "neutral"
+  },
+  {
+    "villager": "v5",
+    "question": "What is the greatest gift your deity has given you?",
+    "answer": "The ability to heal and help others.",
+    "emotion": "joy"
+  },
+  {
+    "villager": "v6",
+    "question": "What is the most important thing to you?",
+    "answer": "Protecting nature and preserving its balance.",
+    "emotion": "anticipation"
+  },
+  {
+    "villager": "v6",
+    "question": "Do you have any friends?",
+    "answer": "I have many friends among the animals and some elves.",
+    "emotion": "joy"
+  },
+  {
+    "villager": "v6",
+    "question": "Can you tell me a story?",
+    "answer": "Of the time I met a talking deer, who became my friend.",
+    "emotion": "joy"
+  },
+  {
+    "villager": "v6",
+    "question": "What do you think of dwarves?",
+    "answer": "They are hearty folk, good for a drink and a laugh.",
+    "emotion": "joy"
+  },
+  {
+    "villager": "v6",
+    "question": "Can you tell me about your family?",
+    "answer": "My parents were both rangers, I was raised in Silvergrove.",
+    "emotion": "sadness"
+  },
+  {
+    "villager": "v6",
+    "question": "Do you have any regrets?",
+    "answer": "I regret not being able to save every animal in need.",
+    "emotion": "sadness"
+  },
+  {
+    "villager": "v7",
+    "question": "What is the most powerful spell you have cast?",
+    "answer": "I once cast a spell to control the elements and stop a natural disaster.",
+    "emotion": "joy"
+  },
+  {
+    "villager": "v7",
+    "question": "How did you get into magic?",
+    "answer": "I come from a family of magic-users and started learning at a young age.",
+    "emotion": "sadness"
+  },
+  {
+    "villager": "v7",
+    "question": "What type of magic do you specialize in?",
+    "answer": "I specialize in elemental magic.",
+    "emotion": "joy"
+  },
+  {
+    "villager": "v7",
+    "question": "Have you ever traveled to another realm or world through magic?",
+    "answer": "Yes, I have traveled to many realms in my studies.",
+    "emotion": "anticipation"
+  },
+  {
+    "villager": "v7",
+    "question": "Can you tell me about a time when you used your magic for good?",
+    "answer": "I once used my magic to heal a village suffering from a mysterious illness.",
+    "emotion": "joy"
+  },
+  {
+    "villager": "v7",
+    "question": "Have you ever considered teaching magic to others?",
+    "answer": "Yes, I have taught many students in the past and enjoy passing on my knowledge.",
+    "emotion": "trust"
+  },
+  {
+    "villager": "v8",
+    "question": "What is your opinion on the government?",
+    "answer": "The government is corrupt and oppressive.",
+    "emotion": "disgust"
+  },
+  {
+    "villager": "v8",
+    "question": "What is your opinion on the law?",
+    "answer": "The law is a hindrance to my freedom.",
+    "emotion": "anger"
+  },
+  {
+    "villager": "v8",
+    "question": "What is your ultimate goal in life?",
+    "answer": "My ultimate goal is to live life on my own terms.",
+    "emotion": "anger"
+  },
+  {
+    "villager": "v8",
+    "question": "What is your opinion on wealth?",
+    "answer": "Wealth is power and freedom.",
+    "emotion": "anticipation"
+  },
+  {
+    "villager": "v8",
+    "question": "Have you ever been in love?",
+    "answer": "Love is a luxury I cannot afford.",
+    "emotion": "neutral"
+  },
+  {
+    "villager": "v8",
+    "question": "Have you ever been caught by the police?",
+    "answer": "I have been caught, but I always find a way out.",
+    "emotion": "joy"
+  },
+  {
+    "villager": "v8",
+    "question": "What is your favorite place to hide from the law?",
+    "answer": "My favorite place is the city's underworld.",
+    "emotion": "neutral"
+  },
+  {
+    "villager": "v8",
+    "question": "Have you ever been double-crossed?",
+    "answer": "I have been double-crossed, but I always get my revenge.",
+    "emotion": "anger"
+  }
+]

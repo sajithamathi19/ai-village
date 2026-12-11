@@ -1,0 +1,10 @@
+{
+  "_note": "Code asks for a role, never a model. Each role tries its models in order and falls back on access/quota/overload errors. Measured 2026-12-11 with scripts/probe_models.py on a free key: flash-lite worked 3/3; gemini-4-neon and gemini-4-carbon returned quota 429 (free tier, likely need billing); gemini-4-argon retired for new users; gemini-4-hydrogen and flash-latest returned 503 overload (retry).",
+  "routine":      ["gemini-4-hydrogen", "gemini-flash-lite-latest"],
+  "conversation": ["gemini-4-hydrogen", "gemini-flash-latest", "gemini-flash-lite-latest"],
+  "reflection":   ["gemini-4-hydrogen", "gemini-flash-latest", "gemini-flash-lite-latest"],
+  "choice":       ["gemini-decision-1"],
+  "voice":        ["gemini-4-live"],
+  "art":          ["gemini-nano-banana-3", "gemini-3.1-flash-image", "gemini-2.5-flash-image"],
+  "upgrade_if_billing": ["gemini-4-neon", "gemini-4-carbon"]
+}
