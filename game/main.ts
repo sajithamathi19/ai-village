@@ -105,6 +105,26 @@ function onMessage(m: ServerMessage) {
   }
 }
 
+/** whether the chat box is open; closing it is remembered in this browser */
+let chatOpen = localStorage.getItem("aiv-chat") !== "closed";
+function setChat(open: boolean) {
+  chatOpen = open;
+  localStorage.setItem("aiv-chat", open ? "open" : "closed");
+  renderChatAccess();
+  if (lastCard) renderCard(lastCard);
+  if (open) ($("#chatinput") as HTMLInputElement).focus();
+}
+
+/** close the villager card (and its chat); click any villager to open it again */
+function deselect() {
+  selected = null;
+  lastCard = null;
+  if (world) world.selected = null;
+  $("#card").className = "box empty";
+  $("#card").innerHTML = "Click a villager to meet them.";
+  renderChatAccess();
+}
+
 function select(id: string) {
   selected = id;
   lastCard = null;
@@ -148,11 +168,12 @@ function renderCard(c: Extract<ServerMessage, { type: "card" }>) {
     : `<button data-act="errand">📜 Need any help?</button>`;
   $("#card").className = "box";
   $("#card").innerHTML = `
+    <button class="x" data-ui="close" aria-label="Close" title="Close (Esc)">×</button>
     <div class="who">${avatar(v.id)}<div><h3>${esc(v.name)}</h3>
       <div class="role">${esc(cap(v.role))} · ${esc(cap(v.workplace))} ${v.work_hours[0]}:00–${v.work_hours[1]}:00</div></div>
       <div class="hearts" title="friendship">${hearts(world!.hearts(v.id))}</div></div>
     <div class="doing">${esc(cap(c.doing))}</div>
-    <div class="actions">${actions}</div>
+    <div class="actions">${actions}${chatOpen ? "" : `<button class="ghost" data-ui="chat">💬 Chat</button>`}</div>
     <h4>${esc(v.name)} remembers</h4>
     <ul>${c.memories.map((m) => `<li><span class="t">${clock(m.t).slice(6)}</span>${esc(m.text)}</li>`).join("") || "<li>nothing yet</li>"}</ul>
     <details><summary>About ${esc(v.name)}</summary>${v.facts.map(esc).join(" · ")}</details>
@@ -171,12 +192,22 @@ function renderErrands() {
   }).join("") : `<li class="empty">No errands yet. Click a villager and ask if they need help.</li>`;
 }
 
+$("#chatclose").addEventListener("click", () => setChat(false));
+document.addEventListener("keydown", (ev) => {
+  if (ev.key !== "Escape") return;
+  if (document.activeElement instanceof HTMLInputElement) (document.activeElement as HTMLInputElement).blur();
+  else if (selected) deselect();
+});
+
 $("#errands").addEventListener("click", (ev) => {
   const li = (ev.target as HTMLElement).closest("li[data-to]") as HTMLElement | null;
   if (li) select(li.dataset.to!);
 });
 
 $("#card").addEventListener("click", (ev) => {
+  const ui = (ev.target as HTMLElement).closest("button[data-ui]") as HTMLButtonElement | null;
+  if (ui?.dataset.ui === "close") return deselect();
+  if (ui?.dataset.ui === "chat") return setChat(true);
   const act = (ev.target as HTMLElement).closest("button[data-act]") as HTMLButtonElement | null;
   if (!act || !selected) return;
   act.disabled = true;
@@ -188,7 +219,8 @@ function renderChatAccess() {
   if (!world) return;
   const near = selected ? world.near(selected) : false;
   const input = $("#chatinput") as HTMLInputElement;
-  $("#chat").hidden = !selected;
+  $("#chat").hidden = !selected || !chatOpen;
+  if (selected) $("#chattitle").textContent = `Chat with ${world.get(selected).name}`;
   input.disabled = !near;
   ($("#chatform button") as HTMLButtonElement).disabled = !near;
   input.placeholder = near ? `Say something to ${world.get(selected!).name}…` : "Walk closer to talk…";

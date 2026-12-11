@@ -108,3 +108,19 @@ test("errand loop: ask the baker, deliver to the right villager, earn hearts tha
   await expect(page.locator("#score")).toHaveText("❤ 2 · ✔ 1", { timeout: 15_000 });
   await expect(page.locator("#you")).toHaveText(name);
 });
+
+test("the chat can be hidden and opened again, and the card closes with × or Esc", async ({ page }) => {
+  await open(page);
+  await select(page, "v8");
+  await expect(page.locator("#chat")).toBeVisible();
+  await page.click("#chatclose");
+  await expect(page.locator("#chat")).toBeHidden();
+  await page.click('#card button[data-ui="chat"]');
+  await expect(page.locator("#chat")).toBeVisible();
+  await page.click('#card button[data-ui="close"]');
+  await expect(page.locator("#card")).toHaveClass(/empty/);
+  await expect(page.locator("#chat")).toBeHidden();
+  await select(page, "v8");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#card")).toHaveClass(/empty/);
+});

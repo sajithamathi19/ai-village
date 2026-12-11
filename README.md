@@ -20,6 +20,19 @@ Errands are rules, not model output, so the game works the same with or without 
 hearts went up. Mock mode shown (badge top right): the game runs with no API key, and every reply is labelled
 with where it came from: `errand`, `schedule`, `mock`, `scripted` fallback, or the Gemini model that answered.*
 
+## How to play
+
+1. Walk with **WASD** / arrow keys, or tap the ground (phones work too).
+2. Click a villager to open their card: what they're doing, your hearts with them, and what they remember.
+3. Walk next to them and press **📜 Need any help?** They give you an errand that fits their job.
+4. A 📩 appears over the villager the message is for. Click the errand in the **Errands** panel to find
+   them, walk over and press **Deliver** before the deadline. You earn a heart with both villagers.
+5. Chat with anyone in your own words. The chat box can be hidden (×) and opened again (**💬 Chat**);
+   **Esc** closes the card.
+
+Every villager gives one errand a day, you can hold three at once, and hearts go up to five. The more
+hearts you have, the more the villagers treat you like a friend.
+
 ## Results (free Gemini key, measured by `eval/run_eval.ts`; full tables in [eval/REPORT.md](eval/REPORT.md))
 
 | What | Result |
@@ -46,12 +59,13 @@ Small samples: the report gives 95% intervals for every rate.
  auto-reconnect with backoff                │            runs only while someone is online
                                             │          • validates every player move and chat (range, rate)
                                             │          • calls Gemini; the key never leaves the server
-                                            │          • SQLite: village state, memories, chat history
+                                            │          • SQLite: village state, memories, chat history,
+                                            │            returning players (name, hearts, errands)
                                             └─ static game files (Workers static assets)
 ```
 
 - **Server-authoritative** (`server/village-server.ts`): the browser only renders and sends intents
-  (`move`, `talk`, `inspect`). The server rejects teleports, walls, floods and out-of-range chat, and
+  (`move`, `talk`, `inspect`, `errand`, `deliver`). The server rejects teleports, walls, floods and out-of-range chat, and
   clients snap back. The logic is platform-free, so the whole server is unit-tested with fake sockets.
 - **Persistent**: the village is saved to the Durable Object's SQLite every game hour and when the last
   player leaves, then restored on start. Verified across a real process restart (same game time and
@@ -122,7 +136,7 @@ npm run dev -- --var MOCK_AI:0    # open two browser windows to see the shared v
 
 npm test                          # 65 unit tests: agents, errands, server (fake fetch), shared village (fake sockets)
 .venv/bin/python -m pytest tests  # 19 Python tests: pipeline, art
-npm run test:e2e                  # 9 end-to-end tests in real Chrome against the real Worker + SQLite
+npm run test:e2e                  # 10 end-to-end tests in real Chrome against the real Worker + SQLite
 npm run eval:offline              # router / memory / gossip metrics, no API calls
 npm run eval && npm run report    # full eval on the key (~300 throttled calls), writes eval/REPORT.md
 ```
@@ -137,6 +151,85 @@ Data pipeline (Python 3.14):
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 for step in fetch clean label_facts preprocess report; do .venv/bin/python pipeline/$step.py; done
+```
+
+## Design decisions: why this, and not that
+
+Every choice below was made for a reason, and most of them gave something up. This is the honest list.
+
+### The product
+
+| Decision | Why | What it costs |
+|---|---|---|
+| **One shared village for everyone** instead of a private copy per tab | It turns a demo into a real-time system: concurrency, authority, persistence and rate limits all become real problems. And it makes the AI part matter, because what one player tells a villager can reach a stranger as gossip | Needs a real backend, and everyone shares one daily model budget |
+| **Errands + friendship as the game loop** | Without a goal it was "watch dots walk around". Errands give a reason to walk, talk and come back, and they use what is special here: villagers with jobs, memories and opinions of you | It's a small game. The depth comes from the villagers, not the mechanics |
+| **Errands are rules, not model output** (`agents/errands.ts`) | Game rules have to be fair, testable and always working. A model can phrase things and play a character; it shouldn't decide whether you earned a heart. So the game works the same when the free quota is gone | Errand texts are templates, so they repeat over time |
+| **Friendship goes into the conversation prompt** | Delivering errands should change how villagers talk to you, so the model is told "you have met X once or twice" or "X is a close friend" | Offline replies can't use it, so they only add a greeting by name |
+| **A private browser token** instead of accounts | Zero friction: no sign-up, no email, no personal data stored. You still keep your name, hearts and errands | Clearing the browser storage starts you over |
+| **Labels on every reply** (`errand`, `schedule`, `mock`, `scripted`, model name) | You can always see what came from the model and what didn't. Nothing pretends to be AI when it isn't | The UI shows a little more detail than a pure game would |
+
+### The backend
+
+| Decision | Why | What it costs |
+|---|---|---|
+| **Cloudflare Durable Object** instead of a Node server + Redis/Postgres | A Durable Object is one single stateful instance with its own SQLite, which is exactly "one shared village". No server, database or queue to run, and it's free | One object = one region and a 40-player cap. More players would need several villages (one object each) |
+| **Server-authoritative** instead of trusting the browser | The browser could teleport, spam or read the API key. The server checks every step and every message; the browser moves your star at once and snaps back if a move is rejected | The rules run on both sides, so they live in shared code (`agents/world.ts`) |
+| **WebSockets** instead of polling | One tick a second goes to every player; polling would cost a request per player per second | Reconnects need handling (exponential backoff, resync) |
+| **The village only runs while someone is online** | Keeps it far inside the free tier, and nobody misses anything they could have seen | Time stops when the village is empty |
+| **A build stamp on every deploy** | After a deploy, an old Durable Object kept running old code while a tab was open. Now an outdated object saves, closes its sockets and restarts on the new code, and old tabs reload | A one-second blip for anyone online during a deploy |
+| **Platform-free server logic** | `VillageServer` only needs a socket and a store, so the whole server is unit-tested with fake sockets, and the same code runs in production | A thin adapter layer (`worker/index.ts`) |
+
+### The agents
+
+| Decision | Why | What it costs |
+|---|---|---|
+| **A router before the model** | Most moments have no real choice (sleep, go to work). Asking the model only for real choices cuts calls to 46%, which is what makes a free key last a day | Routine moments are scripted, not "thought about" |
+| **Function calling with enums** instead of parsing free text | The model can only pick a real place or a real person, so it can't invent an action | Less expressive than free text |
+| **A validator, one retry, then the schedule** | Models still make mistakes (talking to someone asleep, going to a closed shop). The world rejects it, the model gets one try with the error, and the game never stalls | A failed retry falls back to something plain |
+| **Model chains by role** instead of one hard-coded model | Free-tier models return 503 and 429 often, and models get retired. Each role has a measured chain with cooldowns and timeouts | More config to keep up to date (`config/models.json`) |
+| **Keyword + recency + importance memory** instead of embeddings and a vector database | Eight villagers with small memories don't need a vector database, and the simple version scored 8/8 on the recall test | Paraphrases can be missed. An embeddings A/B test is planned, and it gets adopted only if it wins |
+| **No agent framework** (LangChain and similar) | The whole loop (route, tools, validate, retry, fallback) is under 200 lines, fully tested, and runs unchanged in a Worker, in tests and in the eval | Features a framework has (tracing UI, integrations) had to be built or skipped |
+| **Gossip passes on one structured piece of news** | The first version quoted quotes ("Marcella told Luna: Thalassa told me: Arin told me: …"). Now news carries its text and origin, and is passed on as "(from Arin)" | Detail is lost the further it travels, a bit like real gossip |
+| **Prompt-injection defence** | Players type whatever they like. Their text goes inside a `<data>` block that the prompt says is data only, and the only way to act is the closed tool list | Some creative "instructions" from players are just ignored |
+
+### Data, evaluation and tooling
+
+| Decision | Why | What it costs |
+|---|---|---|
+| **Personalities from real datasets** instead of hand-written ones | Grounded and measurable: the "who said it?" test checks that villagers really sound like their data | Needed a cleaning pipeline, licence checks and an IP filter (franchise characters removed) |
+| **Held-out questions, 95% intervals, honest baselines** | Small samples can look better than they are. The eval never trains on its test questions and reports intervals | Results read less flashy ("8/8 vs 5/8" instead of "100%") |
+| **No ML model like XGBoost** | There's no prediction problem in this game that a model would solve better than a rule; adding one would be decoration | — |
+| **All art drawn in code** instead of an image model or sprite packs | Free, no licensing questions, and one consistent palette | Simpler-looking than hand-drawn pixel art |
+| **Phaser** instead of a game engine like Unity, or a raw canvas | Runs in any browser, phones included, and handles input, cameras and drawing, so the work goes into the agents | Not a full engine, and that's fine for a 2D village |
+| **End-to-end tests against the real Worker runtime** | Unit tests can't catch a socket that never reconnects or a layout broken on a phone. Playwright drives real Chrome (desktop + Pixel 7) against `wrangler dev` with SQLite | Slower than unit tests, so they run once per push in CI |
+| **Everything free** | A portfolio project shouldn't be able to create a bill. Free Gemini key with no billing, Workers free plan, GitHub Actions on a public repo | Quota runs out; when it does, the game keeps working on labelled fallbacks |
+
+## Bugs found along the way (and what fixed them)
+
+| Bug | Cause | Fix |
+|---|---|---|
+| Live replies cut off mid-sentence | The model's hidden "thinking" tokens counted against the reply limit | Lower thinking level, a bigger output limit, and only the final text is read |
+| After a deploy, the site kept old behaviour | A Durable Object kept running old code while a tab stayed connected | Build stamp: outdated objects save and restart, old tabs reload |
+| A villager sometimes jumped two tiles | Pathfinding wrapped around the map edge (about 2.5% of paths) | Bounds check, plus a regression test over many random paths |
+| Villagers all stood in one clump | Everyone walked to the same door tile | Free spots around each place, walkable park and garden, pottering about |
+| Unreadable nested gossip | Gossip quoted the whole chain of quotes | Structured news with one origin |
+| Every live call fell back to scripted | Google returned 503 (overloaded) and the cooldowns were too long | Shorter 503 cooldown, a more reliable model first, timeouts per role |
+| The load test froze | Wrangler restarted the Worker whenever its state files changed inside the project | State kept outside the project folder |
+| Two players' names overlapped | Everyone joined on the same tile | New players get the nearest free tile |
+
+## Project map
+
+```
+agents/      the villagers: simulation, schedule, router, tools, validator, memory, errands, pathfinding
+server/      the shared village server, model calls, budgets (platform-free, unit-tested)
+worker/      the Cloudflare Worker + Durable Object adapter (sockets, SQLite)
+game/        the browser: Phaser scene, side panel, client state
+pipeline/    Python: fetch, clean, label and curate the datasets
+data/        cleaned datasets, the 8 villagers, the data-quality report
+eval/        the evaluation runner, its cases, results and the generated report
+tests/       Vitest unit tests, pytest tests, Playwright end-to-end tests
+scripts/     dev, deploy, load test, model access check, secret scan
+docs/        design notes, model notes, screenshot
 ```
 
 ## Tech stack, and why
@@ -165,9 +258,12 @@ for step in fetch clean label_facts preprocess report; do .venv/bin/python pipel
 | M3 Gemini agents (tools, validator, memory, router, mock mode) | done |
 | M4 player chat + gossip | done |
 | Shared world (multiplayer, server-authoritative, persistent, CI) | done |
+| Game loop: errands, friendship hearts, returning players | done |
+| Visual redesign (map, panel, chat) | done |
 | M5 Nano Banana sprites | skipped: needs billing; the game stays 100% free |
 | M6 eval + model comparison | done: `eval/REPORT.md` |
 | M7 deploy | live on the Cloudflare Workers free plan |
+| Bigger memory eval, cross-family judge, embeddings A/B, persona rerun | next, when the free Gemini quota resets |
 
 ## Limits, honestly
 
