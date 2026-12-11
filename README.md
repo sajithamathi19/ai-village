@@ -8,6 +8,34 @@ were fetched, cleaned and preprocessed. A Gemini model makes the villager's choi
 that the world validates. Villagers remember what players tell them, gossip about it to each other, and
 talk with you in character, so what one player says can reach the next player who visits.
 
+## Why this project exists
+
+In most games, the people you meet are empty. An NPC (non-player character) is usually a name, a
+sprite and a few fixed lines:
+
+- **They say the same thing every time.** Talk to the shopkeeper ten times, get the same line ten times.
+- **They don't remember you.** Help someone today and tomorrow they greet you like a stranger.
+- **They don't know each other.** Tell one villager big news and nobody else in town ever hears it.
+- **They have no life of their own.** They stand on one spot, or walk the same loop, waiting for you.
+- **You can't really talk to them.** You pick from a menu of lines someone wrote in advance.
+
+AI Village asks a simple question: **what if the villagers had something inside?** Each one has a
+personality built from real character data, a job and a daily routine, a memory of what happened and
+who told them what, and opinions of you that change as you help them. They make their own choices
+(where to go, who to talk to), they talk with you in your own words, and they pass news on to each
+other, so a story you tell one villager can reach a stranger who visits later.
+
+Making that work for real is also the engineering challenge this project is about:
+
+- **Keep AI villagers believable but safe.** The model only acts through typed tools; the world checks
+  every action and rejects the impossible ones; prompt injection from players is defended against.
+- **Keep it cheap enough to run for free.** A router asks the model only when there's a real choice, and
+  everything keeps working on labelled fallbacks when the free quota runs out.
+- **Make it shared and persistent.** One village for everyone online, saved between visits, with the
+  server in charge so nobody can cheat.
+- **Prove it works instead of claiming it.** An eval measures whether villagers remember, stay in
+  character and pick valid actions, with held-out questions and honest baselines.
+
 **The game:** villagers ask you for small errands that fit their jobs ("could you ask Bikram the trader for
 a sack of flour? I need it before 10:10"). Walk over and deliver the message before the deadline to earn
 friendship hearts with both villagers. The village remembers you across visits (a private token in your
