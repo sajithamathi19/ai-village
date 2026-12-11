@@ -48,6 +48,8 @@ Questions come from the **held-out** split of the character dataset (never shown
 
 > **Incomplete:** the free key's daily quota ran out mid-run, so these conditions have unanswered questions: role_only (18/30), no_persona (30/30). Treat their rows as partial until a rerun.
 
+How to read this: with the job on the judge's cards, job words alone identify a villager, so the full persona isn't expected to beat role-only there. The informative comparison is the variant without the job, where only personality can identify the villager. Don't claim the full persona is better until both baselines have all 30 answers.
+
 Source: `eval/results/2026-12-11-13-00-persona.json`. Names are hidden in both the question and the reply before judging.
 
 Caveat: the judge is the same model family as the generator, so it may favour its own phrasing; the no-persona row checks that the judge isn't guessing from leaks.

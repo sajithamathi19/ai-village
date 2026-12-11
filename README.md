@@ -33,7 +33,7 @@ Making that work for real is also the engineering challenge this project is abou
   everything keeps working on labelled fallbacks when the free quota runs out.
 - **Make it shared and persistent.** One village for everyone online, saved between visits, with the
   server in charge so nobody can cheat.
-- **Prove it works instead of claiming it.** An eval measures whether villagers remember, stay in
+- **Measure it instead of claiming it.** An eval measures whether villagers remember, stay in
   character and pick valid actions, with held-out questions and honest baselines.
 
 **The game:** villagers ask you for small errands that fit their jobs ("could you ask Bikram the trader for
@@ -67,14 +67,32 @@ hearts you have, the more the villagers treat you like a friend.
 |---|---|
 | Villager tool calls valid on the first try / after one retry | **95%** / **100%** (40 recorded situations, `gemini-flash-lite-latest`) |
 | Decision latency p50 / p95 | 1.4 s / 3.3 s |
-| Remembers what you told them a game day later | **8/8** with memory retrieval vs **0/8** without |
-| Retrieval finds the fact (top 6) vs recency-only baseline | **8/8** vs 5/8 |
-| "Who said it?" on held-out questions, judge sees traits/facts but **not the job** | **87%** (26/30, chance 13%) |
+| Memory retrieval vs recency-only baseline: the fact is among the 6 memories given to the villager a game day later | **8/8** vs **5/8** (100% vs 62.5%) |
+| "Who said it?" on held-out questions (chance 13%) | see the honest reading below |
 | Decisions that need the model at all (router) | 46%: about 10.5 calls per villager per game day |
 | Cost | **$0** (free key, no billing) |
 
 Gemini 4 Hydrogen returned 429 (free-tier quota) on all 12 comparison calls, so it isn't compared on quality.
-Small samples: the report gives 95% intervals for every rate.
+
+**How to read these, honestly**
+
+- **Small samples, so preliminary evidence, not established reliability.** The report gives a 95% interval
+  for every rate. For example, 8/8 has an interval of 68–100%.
+- **Memory: the comparison that matters is retrieval vs a recency-only baseline**, 8/8 vs 5/8. That is
+  what shows the scoring (recency + importance + relevance) beats just using the latest memories. The live
+  check that a villager given no memories recalls 0/8 is only a sanity check: of course it can't recall
+  what it was never told. The 8 cases were written during development, and a bigger set of about 50
+  reworded cases is next.
+- **Persona: the full dataset persona does not beat a role-only prompt when the judge can see the job.**
+  With jobs on the judge's cards: full persona 29/30 (97%), role only 12/12 (the role-only run is
+  incomplete; the free quota ran out after 12 of 30 questions). Job words alone are enough to identify a
+  villager there.
+- **The more interesting finding: personality may help when the job isn't visible.** With the jobs taken
+  off the judge's cards: full persona 26/30 (87%) vs role only 8/13 (62%). This suggests the dataset
+  personality carries identity beyond the job title, but the role-only baseline is partial (13 of 30), so
+  it isn't a confident claim until the full 30-question rerun is done.
+- **The judge is the same model family as the villagers**, so it may favour its own phrasing. A second
+  judge from a different family (Llama on Cloudflare Workers AI) is planned.
 
 
 ## Architecture

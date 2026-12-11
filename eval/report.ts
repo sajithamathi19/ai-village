@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const SECTIONS = ["router", "memory_retrieval", "gossip", "decisions", "models", "persona", "memory_live"];
-const all = readdirSync("eval/results").filter((f) => f.endsWith(".json") && !f.includes("check-") && !f.endsWith("-offline.json")).sort();
+const all = readdirSync("eval/results").filter((f) => f.endsWith(".json") && !f.includes("check-") && !f.includes("-load-") && !f.endsWith("-offline.json")).sort();
 const fullName = all.filter((f) => f.endsWith("-full.json")).at(-1)!;
 const files = process.argv.length > 2 ? process.argv.slice(2)
   : [fullName, ...all.filter((f) => f > fullName && !f.endsWith("-full.json"))].map((f) => `eval/results/${f}`);
@@ -93,6 +93,8 @@ if (r.persona) {
   }
   const short = Object.entries(p).filter(([, v]: any) => v?.unanswered > 0).map(([k, v]: any) => `${k} (${v.unanswered}/${p.split.test})`);
   if (short.length) w(`> **Incomplete:** the free key's daily quota ran out mid-run, so these conditions have unanswered questions: ${short.join(", ")}. Treat their rows as partial until a rerun.\n`);
+  w("How to read this: with the job on the judge's cards, job words alone identify a villager, so the full persona isn't expected to beat role-only there. The informative comparison is the variant without the job, where only personality can identify the villager. Don't claim the full persona is better until both baselines have all 30 answers.");
+  w();
   w(`Source: \`${from.persona}\`. Names are hidden in both the question and the reply before judging.`);
   w();
   w(`Caveat: the judge is the same model family as the generator, so it may favour its own phrasing; the no-persona row checks that the judge isn't guessing from leaks.`);
