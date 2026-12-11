@@ -16,7 +16,7 @@ const logItems = await page.$$eval("#log li", (l) => l.map((x) => x.textContent)
 const target = await page.evaluate(() => {
   const { village, scene, select } = window.__aiv;
   const s = village.villagers.find((v) => !v.asleep);
-  scene.playerTile = { x: s.pos.x, y: s.pos.y + 1 };
+  scene.teleport(s.pos.x + 1, s.pos.y + 1);
   select(s.v.id);
   return s.v.name;
 });

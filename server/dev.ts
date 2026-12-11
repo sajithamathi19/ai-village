@@ -12,7 +12,7 @@ if (existsSync(".env")) {
     if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2];
   }
 }
-const { handleDecide, handleHealth, handleTalk, HttpError, makeEnv } = await import("./handlers");
+const { handleDecide, handleHealth, handleRoster, handleTalk, HttpError, makeEnv } = await import("./handlers");
 const env = makeEnv();
 const PORT = Number(process.env.PORT ?? 5173);
 
@@ -33,6 +33,7 @@ createServer(async (req, res) => {
   };
   try {
     if (req.url === "/api/health") return send(200, handleHealth(env));
+    if (req.url === "/api/roster") return send(200, handleRoster());
     if (req.method !== "POST") return send(405, { error: "POST only" });
     const body = await readJson(req);
     if (req.url === "/api/decide") return send(200, await handleDecide(body, client, env));

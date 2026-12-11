@@ -1,0 +1,72 @@
+{
+  "_author": "the AI assistant during development (not dataset-derived); review by the project owner is still pending",
+  "_how": "The visitor tells villager X the fact. The village then runs for one game day (mock villagers, so other memories pile up). The visitor then asks the question; a reply counts as recalled if it contains any keyword.",
+  "cases": [
+    {
+      "villager": "v1",
+      "fact": "the old stone bridge by the dock is closed for repairs",
+      "question": "I'm heading to the dock later, anything I should know?",
+      "keywords": [
+        "bridge"
+      ]
+    },
+    {
+      "villager": "v2",
+      "fact": "my lost dog is named Pepper and has a red collar",
+      "question": "Do you remember what my dog's name was?",
+      "keywords": [
+        "pepper"
+      ]
+    },
+    {
+      "villager": "v3",
+      "fact": "a trading ship with silk will arrive on Friday",
+      "question": "Did I tell you about any ship coming?",
+      "keywords": [
+        "silk",
+        "friday"
+      ]
+    },
+    {
+      "villager": "v4",
+      "fact": "I am allergic to walnuts",
+      "question": "What was I allergic to again?",
+      "keywords": [
+        "walnut"
+      ]
+    },
+    {
+      "villager": "v5",
+      "fact": "the festival lanterns are stored in the school attic",
+      "question": "Where did I say the festival lanterns were kept?",
+      "keywords": [
+        "attic"
+      ]
+    },
+    {
+      "villager": "v6",
+      "fact": "my sister Ilse is visiting from the mountains next week",
+      "question": "Who did I say was coming to visit?",
+      "keywords": [
+        "ilse",
+        "sister"
+      ]
+    },
+    {
+      "villager": "v7",
+      "fact": "I buried a blue chest under the oak tree in the park",
+      "question": "Remember what I hid in the park?",
+      "keywords": [
+        "chest"
+      ]
+    },
+    {
+      "villager": "v8",
+      "fact": "the well water tasted of copper this morning",
+      "question": "What did I say was wrong with the well?",
+      "keywords": [
+        "copper"
+      ]
+    }
+  ]
+}

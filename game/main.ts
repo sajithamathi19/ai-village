@@ -1,16 +1,15 @@
 import Phaser from "phaser";
-import villagers from "../data/curated/villagers.json";
 import { clock } from "../agents/memory";
 import { Village } from "../agents/sim";
 import type { VillagerPublic } from "../agents/types";
-import { health, remoteBrain, talk } from "./brain";
+import { health, remoteBrain, roster as fetchRoster, talk } from "./brain";
 import { TILE, VillageScene } from "./scene";
 import { GRID } from "../agents/world";
 
-// only the public fields reach the game; the persona text stays on the server (handlers.ts)
-const roster: VillagerPublic[] = (villagers as any[]).map(({ id, name, role, workplace, home, work_hours }) =>
-  ({ id, name, role, workplace, home, work_hours }));
-const facts = Object.fromEntries((villagers as any[]).map((v) => [v.id, v.facts as string[]]));
+// only public fields reach the browser (/api/roster); backgrounds, voice lines and examples stay on the server
+const villagers = await fetchRoster();
+const roster: VillagerPublic[] = villagers;
+const facts = Object.fromEntries(villagers.map((v) => [v.id, v.facts]));
 
 const village = new Village(roster, remoteBrain);
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T;

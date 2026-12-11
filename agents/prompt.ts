@@ -5,6 +5,8 @@ import { clock } from "./memory";
 import type { Memory, Perception, VillagerPublic } from "./types";
 
 export interface Persona extends VillagerPublic {
+  /** the dataset character this villager was adapted from (provenance) */
+  source_name: string;
   background: string;
   emotions: Record<string, number>;
   traits: string[];

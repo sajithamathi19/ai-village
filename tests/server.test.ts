@@ -145,3 +145,12 @@ describe("budget", () => {
     expect(r.source).not.toBe("scripted");
   });
 });
+
+describe("model config", () => {
+  it("every configured model is one the key can actually see (docs/MODELS.md, from scripts/check_access.py)", async () => {
+    const { readFileSync } = await import("node:fs");
+    const listed = new Set([...readFileSync("docs/MODELS.md", "utf8").matchAll(/^\| `([^`]+)`/gm)].map((m) => m[1]));
+    const configured = Object.entries(models).filter(([k]) => !k.startsWith("_")).flatMap(([, v]) => v as string[]);
+    expect(configured.filter((m) => !listed.has(m))).toEqual([]);
+  });
+});

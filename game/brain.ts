@@ -4,7 +4,7 @@ import { decide } from "../agents/agent";
 import { route } from "../agents/router";
 import { scriptedAction } from "../agents/schedule";
 import type { Brain } from "../agents/sim";
-import type { Decision } from "../agents/types";
+import type { Decision, VillagerPublic } from "../agents/types";
 
 export const remoteBrain: Brain = async (v, perception, memories, ctx) => {
   if (!route(v, perception).ask) {   // no real choice: follow the schedule without a model call
@@ -33,4 +33,10 @@ export async function talk(villagerId: string, message: string, memories: unknow
 
 export async function health(): Promise<{ mode: string }> {
   try { return await (await fetch("/api/health")).json(); } catch { return { mode: "offline" }; }
+}
+
+export async function roster(): Promise<(VillagerPublic & { facts: string[] })[]> {
+  const res = await fetch("/api/roster");
+  if (!res.ok) throw new Error(`roster: HTTP ${res.status}`);
+  return res.json();
 }

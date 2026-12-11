@@ -6,7 +6,11 @@
     "dev": "tsx server/dev.ts",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "smoke": "node scripts/smoke.mjs",
+    "eval": "tsx eval/run_eval.ts",
+    "eval:offline": "tsx eval/run_eval.ts --offline",
+    "report": "tsx eval/report.ts"
   },
   "dependencies": {
     "phaser": "^3.90.0"

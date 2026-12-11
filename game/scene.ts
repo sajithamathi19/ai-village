@@ -120,6 +120,12 @@ export class VillageScene extends Phaser.Scene {
     this.tweens.add({ targets: this.player, x: this.playerTile.x * TILE + TILE / 2, y: this.playerTile.y * TILE + TILE / 2, duration: 100 });
   }
 
+  /** move the player instantly (test hook) */
+  teleport(x: number, y: number) {
+    this.playerTile = { x, y };
+    this.player.setPosition(x * TILE + TILE / 2, y * TILE + TILE / 2);
+  }
+
   /** is the player close enough to talk to this villager? */
   near(id: string) {
     const s = this.village.get(id);

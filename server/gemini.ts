@@ -27,8 +27,9 @@ const COOL_MS = 60_000;
 /** a slow model is treated like a busy one: a villager can't stand frozen for 20 s waiting to decide */
 const TIMEOUT_MS: Record<Role, number> = { routine: 6_000, conversation: 9_000, reflection: 15_000 };
 
-export async function callRole(role: Role, body: object, key: string, fetchImpl: typeof fetch = fetch): Promise<GeminiResult> {
-  const chain: string[] = (models as Record<string, any>)[role];
+/** `chain` overrides the configured models for this call (the eval pins one model per run) */
+export async function callRole(role: Role, body: object, key: string, fetchImpl: typeof fetch = fetch,
+                               chain: string[] = (models as Record<string, any>)[role]): Promise<GeminiResult> {
   const errors: string[] = [];
   for (const model of chain) {
     if ((coolDown.get(model) ?? 0) > Date.now()) { errors.push(`${model}: cooling down`); continue; }
