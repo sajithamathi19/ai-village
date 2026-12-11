@@ -32,7 +32,7 @@ createServer(async (req, res) => {
     res.end(JSON.stringify(body));
   };
   try {
-    if (req.url === "/api/health") return send(200, handleHealth(env));
+    if (req.url === "/api/health") return send(200, await handleHealth(env));
     if (req.url === "/api/roster") return send(200, handleRoster());
     if (req.method !== "POST") return send(405, { error: "POST only" });
     const body = await readJson(req);

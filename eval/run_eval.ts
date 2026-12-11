@@ -160,7 +160,7 @@ async function decisionsFor(model: string, items: Scenario[]) {
     const d = await handleDecide(sc, `eval-${model}-${i}`, env);
     rows.push({ why: sc.why, hour: sc.perception.hour, action: d.action.type, answered: !d.error?.includes("model unavailable"),
                 validFirstTry: d.validFirstTry, fallback: d.fallback, attempts: d.attempts, error: d.error,
-                ms: netMs - before, tokens: env.budget.stats().tokensToday });
+                ms: netMs - before, tokens: (await env.budget.stats()).tokensToday });
     process.stdout.write(d.fallback ? "x" : d.validFirstTry ? "." : "r");
   }
   process.stdout.write("\n");

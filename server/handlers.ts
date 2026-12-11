@@ -10,7 +10,7 @@ import { DECIDE_RULES, decisionText, personaBlock, sanitize, type Persona } from
 import { parseToolCall, toolDeclarations } from "../agents/tools";
 import type { Decision, Memory, Perception, ValidationContext } from "../agents/types";
 import { clock } from "../agents/memory";
-import { memoryBudget, type Budget } from "./budget";
+import { defaultBudget, type Budget } from "./budget";
 import { AllModelsFailed, callRole, type Role, completeText, coolingDown, recentFailures, firstFunctionCall, usage } from "./gemini";
 
 const PERSONAS = villagers as unknown as Persona[];
@@ -25,7 +25,7 @@ export interface Env {
 
 export function makeEnv(): Env {
   return { key: process.env.GEMINI_API_KEY || undefined, mock: process.env.MOCK_AI !== "0" || !process.env.GEMINI_API_KEY,
-           budget: memoryBudget() };
+           budget: defaultBudget() };
 }
 
 // Free-tier Gemini allows roughly 15 requests a minute, so background villagers get a smaller share and the
@@ -71,7 +71,7 @@ export async function handleDecide(body: any, client: string, env: Env): Promise
   if (env.mock) {
     return decide(p, perception, ctx, async () => ({ action: mockDecide(p, perception, memories), source: "mock" }));
   }
-  const allowed = env.budget.allow(`decide:${client}`, DECIDE_PER_MINUTE);
+  const allowed = await env.budget.allow(`decide:${client}`, DECIDE_PER_MINUTE);
   if (!allowed.ok) {
     const d = await decide(p, perception, ctx, async () => { throw new Error(allowed.reason); });
     return { ...d, budget: allowed.reason };
@@ -84,7 +84,7 @@ export async function handleDecide(body: any, client: string, env: Env): Promise
       toolConfig: { functionCallingConfig: { mode: "ANY" } },
       generationConfig: { temperature: 0.7, maxOutputTokens: 512, thinkingConfig: { thinkingLevel: "low" } },
     }, env.key!, env.fetchImpl, env.chains?.routine);
-    env.budget.addTokens(usage(r.json));
+    await env.budget.addTokens(usage(r.json));
     return { action: parseToolCall(firstFunctionCall(r.json)), source: r.model };
   });
 }
@@ -116,12 +116,12 @@ export async function handleTalk(body: any, client: string, env: Env): Promise<{
   const memories = memoriesIn(body?.memories);
   const perception = body?.perception ? perceptionIn(body.perception) : undefined;
   if (env.mock) return { reply: mockReply(p, message), source: "mock" };
-  const allowed = env.budget.allow(`talk:${client}`, TALK_PER_MINUTE);
+  const allowed = await env.budget.allow(`talk:${client}`, TALK_PER_MINUTE);
   if (!allowed.ok) return { reply: mockReply(p, message), source: "scripted", budget: allowed.reason };
   try {
     const r = await callRole("conversation", talkRequest(p, message, memories, perception), env.key!, env.fetchImpl,
                              env.chains?.conversation);
-    env.budget.addTokens(usage(r.json));
+    await env.budget.addTokens(usage(r.json));
     const reply = sanitize(completeText(r.json), 400);
     return reply ? { reply, source: r.model } : { reply: mockReply(p, message), source: "scripted" };
   } catch (e) {
@@ -157,13 +157,13 @@ export function handleRoster() {
 }
 
 // ── /api/health ─────────────────────────────────────────────────────────────────────────────────────────
-export function handleHealth(env: Env) {
+export async function handleHealth(env: Env) {
   return {
     ok: true,
     mode: env.mock ? "mock" : "live",
     roles: env.mock ? { routine: "mock", conversation: "mock" } : { routine: "gemini (see config/models.json)", conversation: "gemini" },
     key_configured: Boolean(env.key),
-    budget: env.budget.stats(),
+    budget: await env.budget.stats(),
     cooling_down: coolingDown(),
     recent_failures: recentFailures(),
     villagers: PERSONAS.length,
