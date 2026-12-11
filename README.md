@@ -1,5 +1,7 @@
 # AI Village
 
+**Live: [ai-village.ai-village.workers.dev](https://ai-village.ai-village.workers.dev)** (open it in two windows to meet yourself)
+
 **One shared, persistent village** in the browser whose residents are **AI agents**. Everyone online
 walks around the same village in real time. Each villager's personality is built from real datasets that
 were fetched, cleaned and preprocessed. A Gemini model makes the villager's choices through typed tools
@@ -155,7 +157,7 @@ for step in fetch clean label_facts preprocess report; do .venv/bin/python pipel
 | Shared world (multiplayer, server-authoritative, persistent, CI) | done |
 | M5 Nano Banana sprites | skipped: needs billing; the game stays 100% free |
 | M6 eval + model comparison | done: `eval/REPORT.md` |
-| M7 deploy | ready (`npm run deploy`); not deployed yet |
+| M7 deploy | live on the Cloudflare Workers free plan |
 
 ## Limits, honestly
 

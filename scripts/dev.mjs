@@ -2,7 +2,9 @@
 // answers. Local secrets come from .env (wrangler reads it for local dev); nothing is printed.
 import { spawn } from "node:child_process";
 const run = (cmd, args) => spawn(cmd, args, { stdio: "inherit", env: { ...process.env, WRANGLER_SEND_METRICS: "false" } });
-const children = [run("npx", ["wrangler", "dev", "--port", "8787", ...process.argv.slice(2)])];
+// mock villagers unless told otherwise (`npm run dev -- --var MOCK_AI:0` for live Gemini)
+const extra = process.argv.slice(2);
+const children = [run("npx", ["wrangler", "dev", "--port", "8787", ...(extra.length ? extra : ["--var", "MOCK_AI:1"])])];
 const stop = () => { for (const c of children) c.kill(); process.exit(); };
 process.on("SIGINT", stop); process.on("SIGTERM", stop);
 children[0].on("exit", stop);

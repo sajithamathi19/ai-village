@@ -9,7 +9,8 @@
   "durable_objects": { "bindings": [{ "name": "VILLAGE", "class_name": "VillageDO" }] },
   // SQLite-backed Durable Objects are available on the Workers free plan
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["VillageDO"] }],
-  // safe defaults; the key is a secret (`wrangler secret put GEMINI_API_KEY`), never a var
-  "vars": { "MOCK_AI": "1", "DAILY_CALL_LIMIT": "1500" },
+  // production runs live Gemini (it falls back to mock if no key is set); local dev and e2e pass MOCK_AI:1.
+  // The key is a secret (`wrangler secret put GEMINI_API_KEY`), never a var.
+  "vars": { "MOCK_AI": "0", "DAILY_CALL_LIMIT": "1500" },
   "observability": { "enabled": true }
 }
